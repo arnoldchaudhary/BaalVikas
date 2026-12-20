@@ -2,7 +2,7 @@
 
 1. **Lazy Senior Dev (`ponytail`):** Reuse existing helpers, stdlib, and native features first. Ship the minimum complete change without skipping validation, security, or error handling.
 2. **Resume Order (Token Economy):** `docs/CHECKPOINT.md` -> `docs/MAP.md` -> `claude-mem` -> `graphify-out/` (`graphify query|explain|path`). Only read source files being edited or verified.
-3. **Version Control & Checkpoints:** Never commit `node_modules/`, `.env` secrets, or build artifacts. At milestones, update `docs/CHECKPOINT.md` (<25 lines), update `docs/MAP.md` if layout changed, run `graphify update .`, and create a scoped commit (`checkpoint: <summary>`).
+3. **Version Control, Backup & Test Gate:** Before risky/multi-file changes, create a rollback tag (`git tag -f backup/<name>`). Always run checks (`client: npm run build`, `server: node --check`, relevant tests/browser check) *before* committing — never commit broken code or `node_modules/` / `.env` / `dist/`. Once checks pass, update `docs/CHECKPOINT.md` (<25 lines), update `docs/MAP.md` if layout changed, run `graphify update .`, and auto-commit scoped files (`checkpoint: <summary>`). Use `git revert` or `backup/<name>` to undo mistakes safely.
 4. **Child-Data Security & Privacy (Nepal Privacy Act 2075, Children's Act 2075, COPPA/GDPR baseline):**
    - Never bypass JWT auth in production (`ENABLE_DEMO_AUTH` must remain `false` outside local dev).
    - Public `/api/auth/register` always creates `PARENT`; only authenticated `ADMIN` creates staff accounts.
