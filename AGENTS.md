@@ -1,0 +1,15 @@
+# BaalVikas — Project Rules
+
+1. **Lazy Senior Dev (`ponytail`):** Reuse existing helpers, stdlib, and native features first. Ship the minimum complete change without skipping validation, security, or error handling.
+2. **Resume Order (Token Economy):** `docs/CHECKPOINT.md` -> `docs/MAP.md` -> `claude-mem` -> `graphify-out/` (`graphify query|explain|path`). Only read source files being edited or verified.
+3. **Version Control & Checkpoints:** Never commit `node_modules/`, `.env` secrets, or build artifacts. At milestones, update `docs/CHECKPOINT.md` (<25 lines), update `docs/MAP.md` if layout changed, run `graphify update .`, and create a scoped commit (`checkpoint: <summary>`).
+4. **Child-Data Security & Privacy (COPPA / GDPR / FERPA baseline):**
+   - Never bypass JWT auth in production (`ENABLE_DEMO_AUTH` must remain `false` outside local dev).
+   - Public `/api/auth/register` always creates `PARENT`; only authenticated `ADMIN` creates staff accounts.
+   - Parents may only access their own linked child across REST, Socket.IO, and AI chatbot queries.
+   - Socket.IO connections must verify JWT on handshake and only join `socket.userId`'s room.
+   - Never swallow errors silently or leak another student's data via substring matching.
+5. **UX & Accessibility (WCAG 2.2 AA + Mobile-First):**
+   - Calm Montessori palette (deep teal/slate primary, warm earth/green accents, high-contrast status badges).
+   - `48x48px` minimum touch targets for one-hand teacher logging, `16px+` readable body text, `4.5:1` contrast, keyboard-accessible modals.
+6. **Ask Before Acting:** Confirm before destructive git ops, package/skill installs, heavy jobs, or large refactors (unless already requested).

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment & secrets (keep *.env.example)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Build & runtime outputs
+dist/
+client/dist/
+build/
+coverage/
+*.log
+server/.prisma/
+
+# OS & editor
+.DS_Store
+Thumbs.db
