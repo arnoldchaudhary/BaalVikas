@@ -4,6 +4,7 @@ import { Save, Sparkles, RotateCcw, Zap, Check, X, UtensilsCrossed, Bed, Chevron
 import { requestJSON } from '../api';
 import { API_BASE } from '../config';
 import LegoBrickIcon from '../components/LegoBrickIcon';
+import { formatDualDate } from '../utils/nepal';
 
 const ACTIVITIES = [
   { key: 'ate', label: 'Ate', icon: UtensilsCrossed, color: '#4CAF96', detailLabel: 'What did they eat?', detailPlaceholder: 'e.g. Rice, veggies, fruit', refusedLabel: 'Refused to eat?' },
@@ -26,7 +27,7 @@ function todayStr() {
 }
 
 export default function DailyLogPage() {
-  const { students, setActivities, activities, showToast, currentRole, user, getTeacherClassrooms, dailyLogs, setDailyLogs, hasAssignedClasses } = useApp();
+  const { students, setActivities, activities, showToast, currentRole, user, getTeacherClassrooms, dailyLogs, setDailyLogs, hasAssignedClasses, lang } = useApp();
   const [logs, setLogs] = useState({});
   const logsRef = useRef(logs);
   logsRef.current = logs;
@@ -34,7 +35,7 @@ export default function DailyLogPage() {
   const [saving, setSaving] = useState({});
   const [expanded, setExpanded] = useState({});
   const dateStr = todayStr();
-  const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const todayLabel = formatDualDate(dateStr, lang);
 
   const visibleStudents = currentRole === 'teacher'
     ? (() => { const a = getTeacherClassrooms(user?.email); return a.length > 0 ? students.filter(s => a.includes(s.class)) : []; })()
@@ -176,6 +177,7 @@ export default function DailyLogPage() {
 
   const applyPreset = (preset) => {
     const newLogs = { ...logs };
+    const nextDirty = { ...dirty };
     visibleStudents.forEach(s => {
       const current = newLogs[s.id]?.[dateStr] || getDefaultRow();
       let patch;
@@ -186,16 +188,17 @@ export default function DailyLogPage() {
         default: return;
       }
       const updated = { ...current, ...patch, updatedAt: new Date().toISOString() };
-      if (!newLogs[s.id]) newLogs[s.id] = {};
-      newLogs[s.id][dateStr] = updated;
-      setDirty({ ...dirty, [s.id]: true });
+      newLogs[s.id] = { ...(newLogs[s.id] || {}), [dateStr]: updated };
+      nextDirty[s.id] = true;
     });
     setLogs(newLogs);
-    showToast(`Preset applied to all`);
+    setDirty(nextDirty);
+    showToast(`Preset applied to ${visibleStudents.length} student(s)`);
   };
 
   const bulkToggle = (key) => {
     const newLogs = { ...logs };
+    const nextDirty = { ...dirty };
     const currentAllOn = visibleStudents.every(s => (newLogs[s.id]?.[dateStr] || getDefaultRow())[key]);
     const val = !currentAllOn;
     visibleStudents.forEach(s => {
@@ -204,12 +207,12 @@ export default function DailyLogPage() {
       if (!val && key === 'ate') patch.ateRefused = false;
       if (!val && key === 'snack') patch.snackRefused = false;
       const updated = { ...current, ...patch };
-      if (!newLogs[s.id]) newLogs[s.id] = {};
-      newLogs[s.id][dateStr] = updated;
-      setDirty({ ...dirty, [s.id]: true });
+      newLogs[s.id] = { ...(newLogs[s.id] || {}), [dateStr]: updated };
+      nextDirty[s.id] = true;
     });
     setLogs(newLogs);
-    showToast(val ? `Marked all` : `Unmarked all`);
+    setDirty(nextDirty);
+    showToast(val ? `Marked all (${visibleStudents.length})` : `Unmarked all (${visibleStudents.length})`);
   };
 
   const studentCount = visibleStudents.length;

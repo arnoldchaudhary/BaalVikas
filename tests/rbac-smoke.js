@@ -35,4 +35,16 @@ assert.strictEqual(manifest.short_name, "BaalVikas");
 assert.strictEqual(manifest.display, "standalone");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 
-console.log("PASS: RBAC middleware, production demo-token lock, and PWA manifest verified.");
+// 3. Validate new Prisma models exist
+const schema = fs.readFileSync(path.join(root, "server/prisma/schema.prisma"), "utf8");
+for (const model of ["model ConsentRecord", "model AuditLog", "model MontessoriMilestone", "enum MilestoneStatus"]) {
+  assert.ok(schema.includes(model), `Missing ${model} in schema.prisma`);
+}
+
+// 4. Validate new routes are mounted in routes/index.js
+const indexRoutes = fs.readFileSync(path.join(root, "server/src/routes/index.js"), "utf8");
+for (const route of ["/api/audit", "/api/consent", "/api/milestones"]) {
+  assert.ok(indexRoutes.includes(route), `Missing mounted route ${route}`);
+}
+
+console.log("PASS: RBAC middleware, production demo-token lock, PWA manifest, Prisma models, and mounted routes verified.");

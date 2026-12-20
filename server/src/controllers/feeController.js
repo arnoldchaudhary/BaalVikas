@@ -8,6 +8,7 @@ const {
   deleteFee,
   getFeeSummary,
 } = require("../services/feeService");
+const { logAudit } = require("../services/auditService");
 
 async function listFees(req, res, next) {
   try {
@@ -39,6 +40,13 @@ async function createNewFee(req, res, next) {
 async function recordFeePayment(req, res, next) {
   try {
     const item = await recordPayment(req.params.id, req.body, req.user);
+    logAudit({
+      actor: req.user,
+      action: "FEE_PAYMENT",
+      targetType: "Fee",
+      targetId: req.params.id,
+      summary: `Recorded payment of Rs. ${req.body.amountPaid} (${req.body.paymentMethod || "CASH"}) for ${item.title}`,
+    });
     res.json({ item });
   } catch (error) {
     next(error);
@@ -66,6 +74,13 @@ async function sendFeeReminder(req, res, next) {
 async function deleteFeeRecord(req, res, next) {
   try {
     await deleteFee(req.params.id, req.user);
+    logAudit({
+      actor: req.user,
+      action: "FEE_DELETED",
+      targetType: "Fee",
+      targetId: req.params.id,
+      summary: `Deleted fee record ${req.params.id}`,
+    });
     res.json({ success: true });
   } catch (error) {
     next(error);

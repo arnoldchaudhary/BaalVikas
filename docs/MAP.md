@@ -22,5 +22,6 @@ Clean Montessori Management System (React 19 + Vite | Express + Socket.IO | Mong
 ## Backend (`server/`)
 - Entry: `src/server.js` -> `src/app.js` -> `src/routes/index.js` | Realtime: `src/socket.js` | DB: `src/lib/prisma.js`
 - Middleware: `authMiddleware.js` (exports `verifyToken`, `requireRole`), `errorHandler.js`, `validate.js`
-- Mounted Routes (`/api/*`): `auth`, `messages`, `complaints`, `students`, `activities`, `attendance`, `fees`, `users`, `data`, `chatbot`, `notifications`
+- Mounted Routes (`/api/*`): `auth`, `messages`, `complaints`, `students`, `activities`, `attendance`, `fees`, `users`, `data`, `chatbot`, `notifications`, `consent`, `milestones`, `audit`
+- Services: `services/auditService.js` (`logAudit`), `feeService.js`, `messageService.js`, `studentService.js`, `activityService.js`, `dataBlobService.js`, ...
 - DB Scripts: `prisma/schema.prisma`, `prisma/seed.js`, `prisma/cleanup.js`, `seed-users.js`, `check_counts.js`

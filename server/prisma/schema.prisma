@@ -257,3 +257,55 @@ model Notification {
   @@index([userId, read])
   @@index([createdAt])
 }
+
+// Explicit parental consent records (Nepal Privacy Act 2075 & Children's Act 2075)
+model ConsentRecord {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  studentId    String   @unique
+  photoConsent Boolean  @default(false)
+  cctvConsent  Boolean  @default(false)
+  aiConsent    Boolean  @default(false)
+  note         String?
+  updatedById  String
+  updatedBy    String
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+}
+
+// Audit trail for sensitive record changes (fees, student removal, consent, complaints)
+model AuditLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  actorId    String
+  actorName  String
+  actorRole  String
+  action     String   // e.g. FEE_PAYMENT, FEE_DELETED, STUDENT_DELETED, CONSENT_UPDATED
+  targetType String   // Fee | Student | Consent | Complaint | Milestone
+  targetId   String?
+  summary    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+}
+
+// Authentic Montessori scope & sequence progress per child
+enum MilestoneStatus {
+  INTRODUCED
+  PRACTICING
+  MASTERED
+}
+
+model MontessoriMilestone {
+  id        String          @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String
+  area      String          // Practical Life | Sensorial | Language | Math | Culture
+  skill     String
+  status    MilestoneStatus @default(INTRODUCED)
+  note      String?
+  updatedBy String
+  updatedAt DateTime        @updatedAt
+  createdAt DateTime        @default(now())
+
+  @@unique([studentId, area, skill])
+  @@index([studentId])
+}

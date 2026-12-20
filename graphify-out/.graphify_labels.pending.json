@@ -2,8 +2,8 @@
   "0": "AppContext.jsx",
   "1": "notificationService.js",
   "2": "client/package.json",
-  "3": "routes/index.js",
-  "4": "routes/index.js",
+  "3": "messageController.js",
+  "4": "authMiddleware.js",
   "5": "studentService.js",
   "6": "fees.js",
   "7": "App.jsx",
@@ -12,7 +12,7 @@
   "10": "dependencies",
   "11": "app.js",
   "12": "bcryptjs",
-  "13": "server/package.json",
+  "13": "devDependencies",
   "14": "nepal.js",
   "15": "dbSync.js",
   "16": "@prisma/client",
@@ -31,5 +31,11 @@
   "29": "AIChatbotModal.jsx",
   "30": "FeesPage.jsx",
   "31": "MyChildPage.jsx",
-  "32": "sw.js"
+  "32": "sw.js",
+  "33": "routes/index.js",
+  "34": "prisma.js",
+  "35": "auth.js",
+  "36": "messages.js",
+  "37": "consent.js",
+  "38": "chatbot.js"
 }

@@ -1,4 +1,5 @@
 const { getStudents, createStudent, awardPoints, updateParent, updateStudent, removeStudent, updateBehaviourScore } = require("../services/studentService");
+const { logAudit } = require("../services/auditService");
 
 async function listStudents(req, res, next) {
   try {
@@ -49,6 +50,13 @@ async function editStudent(req, res, next) {
 async function deleteStudent(req, res, next) {
   try {
     await removeStudent(req.params.id);
+    logAudit({
+      actor: req.user,
+      action: "STUDENT_DELETED",
+      targetType: "Student",
+      targetId: req.params.id,
+      summary: `Deleted student record ${req.params.id}`,
+    });
     res.json({ success: true });
   } catch (error) {
     next(error);

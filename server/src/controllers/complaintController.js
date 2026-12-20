@@ -1,5 +1,6 @@
 const { getComplaints, replyToComplaint, resolveComplaint, createComplaint, escalateComplaint } = require("../services/complaintService");
 const { notifyAdmins } = require("../services/notificationService");
+const { logAudit } = require("../services/auditService");
 const { getIO } = require("../socket");
 
 async function listComplaints(req, res, next) {
@@ -29,6 +30,13 @@ async function replyToComplaintById(req, res, next) {
 async function resolveComplaintById(req, res, next) {
   try {
     const item = await resolveComplaint(req.params.id, req.user);
+    logAudit({
+      actor: req.user,
+      action: "COMPLAINT_RESOLVED",
+      targetType: "Complaint",
+      targetId: req.params.id,
+      summary: `Resolved complaint: ${item.title || req.params.id}`,
+    });
     const io = getIO();
     if (io) io.emit("complaints_updated");
     res.json({ item });
@@ -40,6 +48,13 @@ async function resolveComplaintById(req, res, next) {
 async function escalateComplaintById(req, res, next) {
   try {
     const item = await escalateComplaint(req.params.id, req.user);
+    logAudit({
+      actor: req.user,
+      action: "COMPLAINT_ESCALATED",
+      targetType: "Complaint",
+      targetId: req.params.id,
+      summary: `Escalated complaint: ${item.title || req.params.id}`,
+    });
     const io = getIO();
     if (io) io.emit("complaints_updated");
     res.json({ item });

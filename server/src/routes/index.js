@@ -10,6 +10,9 @@ const usersRouter = require("./users");
 const dataBlobRouter = require("./dataBlob");
 const chatbotRouter = require("./chatbot");
 const notificationsRouter = require("./notifications");
+const auditRouter = require("./audit");
+const consentRouter = require("./consent");
+const milestonesRouter = require("./milestones");
 const authMiddleware = require("../middleware/authMiddleware");
 const prisma = require("../lib/prisma");
 
@@ -18,8 +21,8 @@ const router = express.Router();
 router.get("/", (req, res) => {
   res.json({
     status: "ok",
-    message: "Axion backend is running",
-    endpoints: ["/health", "/health/db", "/api/messages", "/api/complaints", "/api/students", "/api/activities", "/api/fees"]
+    message: "BaalVikas backend is running",
+    endpoints: ["/health", "/health/db", "/api/messages", "/api/complaints", "/api/students", "/api/activities", "/api/fees", "/api/consent", "/api/milestones", "/api/audit"]
   });
 });
 
@@ -51,5 +54,8 @@ router.use("/api/users", authMiddleware, usersRouter);
 router.use("/api/data", authMiddleware, dataBlobRouter);
 router.use("/api/chatbot", authMiddleware, chatbotRouter);
 router.use("/api/notifications", authMiddleware, notificationsRouter);
+router.use("/api/audit", authMiddleware, auditRouter);
+router.use("/api/consent", authMiddleware, consentRouter);
+router.use("/api/milestones", authMiddleware, milestonesRouter);
 
 module.exports = router;
