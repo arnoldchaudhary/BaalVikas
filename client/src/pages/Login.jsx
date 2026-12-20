@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogIn, Loader, X, Leaf, Eye, EyeOff } from 'lucide-react';
+import { LogIn, Loader, X, Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { register } from '../api';
 
@@ -12,7 +12,7 @@ const ROLE_COLORS = {
 export default function Login() {
   const { doLogin, setCurrentRole, setUser, setIsLoggedIn, setCurrentMsgId, refreshData, addSavedProfile, setAllEligibleUsers } = useApp();
   const [mode, setMode] = useState('login');
-  const [role, setRole] = useState('admin');
+  const [role] = useState('parent');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -22,7 +22,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
 
-  const savedPass = localStorage.getItem('axion_last_pass') || '';
   const savedProfiles = (() => {
     try { return JSON.parse(localStorage.getItem('axion_saved_profiles')) || []; } catch { return []; }
   })();
@@ -39,16 +38,12 @@ export default function Login() {
     }
   };
 
-  const handleQuickLogin = async (p) => {
+  const handleQuickLogin = (p) => {
     if (!p.email) return;
     setError('');
-    setBusy(true);
-    try {
-      await doLogin(p.email, savedPass);
-    } catch (e) {
-      setError(e.message);
-      setBusy(false);
-    }
+    setEmail(p.email);
+    setPassword('');
+    setSuccess('Email filled — enter your password to sign in.');
   };
 
   const removeProfile = (email, e) => {
@@ -83,21 +78,13 @@ export default function Login() {
     }
   };
 
-  const roleBtns = [
-    { key: 'admin', icon: (s) => <svg width={s||24} height={s||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>, label: 'Admin' },
-    { key: 'teacher', icon: (s) => <svg width={s||24} height={s||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/></svg>, label: 'Teacher' },
-    { key: 'parent', icon: (s) => <svg width={s||24} height={s||24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>, label: 'Parent' },
-  ];
-
   return (
     <div id="login-screen">
       <div className="login-card" style={{ display: mode === 'login' ? 'block' : 'none', padding: '40px 40px 32px' }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--primary-pale)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-            <Leaf size={24} style={{ color: 'var(--primary)' }} />
-          </div>
-          <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 28, fontWeight: 800, color: 'var(--text)', letterSpacing: -1 }}><span style={{ color: 'var(--primary)' }}>Ax</span><span style={{ color: 'var(--gold)' }}>ion</span></div>
-          <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600, marginTop: 2 }}>Montessori Management</div>
+          <img src="/favicon.svg" alt="BaalVikas logo" width={52} height={52} style={{ borderRadius: 14, display: 'block', margin: '0 auto 12px' }} />
+          <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 28, fontWeight: 800, color: 'var(--text)', letterSpacing: -0.5 }}><span style={{ color: 'var(--primary)' }}>Baal</span><span style={{ color: 'var(--gold)' }}>Vikas</span></div>
+          <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600, marginTop: 2 }}>Montessori Management · Nepal</div>
         </div>
 
         {savedProfiles.length > 0 && (
@@ -185,31 +172,12 @@ export default function Login() {
 
       <div className="login-card" style={{ display: mode === 'register' ? 'block' : 'none', padding: '40px 40px 32px' }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--primary-pale)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-            <Leaf size={24} style={{ color: 'var(--primary)' }} />
-          </div>
-          <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 28, fontWeight: 800, color: 'var(--text)', letterSpacing: -1 }}><span style={{ color: 'var(--primary)' }}>Ax</span><span style={{ color: 'var(--gold)' }}>ion</span></div>
-          <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600, marginTop: 2 }}>Create your account</div>
+          <img src="/favicon.svg" alt="BaalVikas logo" width={52} height={52} style={{ borderRadius: 14, display: 'block', margin: '0 auto 12px' }} />
+          <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 28, fontWeight: 800, color: 'var(--text)', letterSpacing: -0.5 }}><span style={{ color: 'var(--primary)' }}>Baal</span><span style={{ color: 'var(--gold)' }}>Vikas</span></div>
+          <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600, marginTop: 2 }}>Create your parent account</div>
         </div>
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 8, paddingLeft: 2 }}>Select Role</div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {roleBtns.map(r => {
-              const selected = role === r.key;
-              return (
-                <div key={r.key}
-                  style={{
-                    flex: 1, padding: '10px 6px', border: '1.5px solid', borderRadius: 10, textAlign: 'center', cursor: 'pointer',
-                    transition: 'all .15s', background: selected ? 'var(--primary-pale)' : '#fff',
-                    borderColor: selected ? 'var(--primary)' : 'var(--border)',
-                  }}
-                  onClick={() => setRole(r.key)}>
-                  <div style={{ fontSize: 18, marginBottom: 2, color: selected ? 'var(--primary)' : 'var(--text3)' }}>{r.icon(18)}</div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: selected ? 'var(--primary)' : 'var(--text2)' }}>{r.label}</div>
-                </div>
-              );
-            })}
-          </div>
+        <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 10, background: 'var(--primary-pale)', color: 'var(--primary)', fontSize: 12, fontWeight: 700, textAlign: 'center' }}>
+          Parent self-signup · Staff accounts are created by your school Admin.
         </div>
         <div className="form-group">
           <label className="form-label">Full Name</label>

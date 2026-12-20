@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { NAV_DEFS, useApp } from '../../contexts/AppContext';
+import { t } from '../../utils/nepal';
 import { LayoutDashboard, Users, Video, Trophy, MessageSquare, ClipboardList, Star, CreditCard, ClipboardCheck, Notebook, LogOut, Circle } from 'lucide-react';
 
 const getAvatarKey = (email) => email ? `axion_avatar_${email.replace(/[^a-zA-Z0-9]/g, '_')}` : 'axion_user_avatar';
@@ -11,7 +12,7 @@ function NavIcon({ name }) {
 }
 
 export default function Sidebar({ open, onClose }) {
-  const { currentRole, currentPage, setCurrentPage, user, logout, roleConfig, navTo, hasAssignedClasses, getTeacherClassName } = useApp();
+  const { currentRole, currentPage, setCurrentPage, user, logout, roleConfig, lang, toggleLang, hasAssignedClasses, getTeacherClassName } = useApp();
   const fileRef = useRef(null);
   const AVATAR_KEY = getAvatarKey(user?.email);
   const [avatarSrc, setAvatarSrc] = useState(() => localStorage.getItem(AVATAR_KEY));
@@ -46,9 +47,18 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open && <div className="sidebar-overlay open" onClick={onClose} />}
       <div className={`sidebar${open ? ' open' : ''}`}>
-        <div className="sidebar-header">
-          <div className="sidebar-wordmark">Axi<span>on</span></div>
-          <div className="sidebar-school">{currentRole === 'teacher' ? (hasAssignedClasses(user?.email) ? getTeacherClassName(user?.email) : 'Not Assigned') : 'School'}</div>
+        <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <img src="/favicon.svg" alt="BaalVikas logo" width={30} height={30} style={{ borderRadius: 8, flexShrink: 0 }} />
+            <div>
+              <div className="sidebar-wordmark">Baal<span>Vikas</span></div>
+              <div className="sidebar-school">{currentRole === 'teacher' ? (hasAssignedClasses(user?.email) ? getTeacherClassName(user?.email) : 'Not Assigned') : t('brandSub', lang)}</div>
+            </div>
+          </div>
+          <button onClick={toggleLang} title="Switch language (EN / नेपाली)"
+            style={{ border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text2)', borderRadius: 8, padding: '4px 8px', fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>
+            {lang === 'en' ? 'ने' : 'EN'}
+          </button>
         </div>
         <div className="sidebar-nav">
           {navItems.map(item => (
@@ -59,7 +69,7 @@ export default function Sidebar({ open, onClose }) {
                 onClick={() => { setCurrentPage(item.pid); onClose?.(); }}
               >
                 <span className="ni"><NavIcon name={item.icon} /></span>
-                {item.label}
+                {t(item.pid, lang)}
               </div>
             </div>
           ))}
@@ -97,7 +107,7 @@ export default function Sidebar({ open, onClose }) {
             onMouseEnter={e => { e.currentTarget.style.background = 'var(--coral-pale)'; e.currentTarget.style.color = 'var(--coral)'; }}
             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text3)'; }}>
             <LogOut size={14} />
-            Sign Out
+            {t('signOut', lang)}
           </button>
         </div>
       </div>

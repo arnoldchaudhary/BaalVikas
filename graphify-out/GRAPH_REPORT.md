@@ -1,86 +1,98 @@
 # Graph Report - BaalVikas  (2026-12-20)
 
 ## Corpus Check
-- 113 files · ~65,252 words
+- 115 files · ~66,945 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .example 2, .ico 1)
 
 ## Summary
-- 520 nodes · 1246 edges · 23 communities (20 shown, 3 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 133 edges (avg confidence: 0.85)
+- 541 nodes · 1312 edges · 30 communities (26 shown, 4 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 139 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `414f04f3`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- useApp
+- AppContext.jsx
 - notificationService.js
 - client/package.json
 - routes/index.js
 - socket.js
 - studentService.js
 - fees.js
-- messageController.js
-- getIO
+- App.jsx
+- notificationService.js
 - DashboardPage.jsx
 - dependencies
 - app.js
 - bcryptjs
-- server/package.json
-- Sidebar.jsx
+- devDependencies
+- nepal.js
 - dbSync.js
 - @prisma/client
 - server.js
 - scripts
 - RewardTiers.jsx
 - vercel.json
+- BaalVikas — Product & Technical Blueprint (Nepal Launch Edition)
+- react
+- lucide-react
+- AttendanceReportsPage.jsx
+- BaalVikas — Design System (`DESIGN.md`)
+- DailyLogPage.jsx
+- AIChatbotModal.jsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `useApp()` - 90 edges
 2. `react` - 45 edges
 3. `lucide-react` - 41 edges
 4. `prisma` - 19 edges
-5. `getIO()` - 18 edges
-6. `AppContent()` - 17 edges
+5. `AppContent()` - 18 edges
+6. `getIO()` - 18 edges
 7. `requestJSON()` - 17 edges
 8. `API_BASE` - 15 edges
 9. `express` - 15 edges
 10. `DashboardPage()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Checkpoint — BaalVikas` --references--> `verifyToken()`  [INFERRED]
-  docs/CHECKPOINT.md → server/src/middleware/authMiddleware.js
 - `Backend (`server/`)` --references--> `verifyToken()`  [INFERRED]
   docs/MAP.md → server/src/middleware/authMiddleware.js
-- `RewardTiers()` --calls--> `useApp()`  [EXTRACTED]
-  client/src/components/Leaderboard/RewardTiers.jsx → client/src/contexts/AppContext.jsx
-- `AppContent()` --calls--> `AppLayout()`  [EXTRACTED]
-  client/src/App.jsx → client/src/components/Layout/AppLayout.jsx
-- `AppContent()` --calls--> `DashboardPage()`  [EXTRACTED]
-  client/src/App.jsx → client/src/pages/DashboardPage.jsx
+- `Checkpoint — BaalVikas` --references--> `adToBS()`  [INFERRED]
+  docs/CHECKPOINT.md → client/src/utils/nepal.js
+- `Frontend (`client/src/`)` --references--> `adToBS()`  [INFERRED]
+  docs/MAP.md → client/src/utils/nepal.js
+- `Checkpoint — BaalVikas` --references--> `formatDualDate()`  [INFERRED]
+  docs/CHECKPOINT.md → client/src/utils/nepal.js
+- `Frontend (`client/src/`)` --references--> `formatDualDate()`  [INFERRED]
+  docs/MAP.md → client/src/utils/nepal.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 3 thin omitted)
+## Communities (30 total, 4 thin omitted)
 
-### Community 0 - "useApp"
-Cohesion: 0.05
-Nodes (80): fetchAllData(), login(), register(), requestJSON(), safeFetch(), safeFetchRaw(), App(), AppContent() (+72 more)
+### Community 0 - "AppContext.jsx"
+Cohesion: 0.12
+Nodes (25): fetchAllData(), login(), register(), requestJSON(), safeFetch(), safeFetchRaw(), AddBehaviourModal(), POINT_OPTIONS (+17 more)
 
 ### Community 1 - "notificationService.js"
-Cohesion: 0.07
-Nodes (50): listByDate(), listByStudent(), markAttendance(), monthlyReport(), weeklyReport(), getBlobByKey(), listAllBlobs(), notifyParentsAboutDailyLogs() (+42 more)
+Cohesion: 0.10
+Nodes (32): createNewActivity(), listActivities(), listByDate(), listByStudent(), markAttendance(), monthlyReport(), weeklyReport(), getBlobByKey() (+24 more)
 
 ### Community 2 - "client/package.json"
 Cohesion: 0.08
 Nodes (34): dependencies, lucide-react@^1.16.0, react@^19.2.6, react-dom@^19.2.6, socket.io-client@^4.8.3, devDependencies, eslint@^10.3.0, @eslint/js@^10.0.1 (+26 more)
 
 ### Community 3 - "routes/index.js"
-Cohesion: 0.08
-Nodes (27): express, createNewActivity(), listActivities(), bcrypt, jwt, login(), register(), express (+19 more)
+Cohesion: 0.07
+Nodes (39): express, bcrypt, jwt, login(), register(), createChatMessage(), createNewThread(), listEligibleUsers() (+31 more)
 
 ### Community 4 - "socket.js"
-Cohesion: 0.07
-Nodes (25): BaalVikas — Project Rules, 1. Vision & Positioning, 2. Global Benchmark Summary, 3. Core Roles & Permissions (RBAC), 4. Architecture, 5. Data Model (`server/prisma/schema.prisma`), 6. Security & Compliance Baseline (COPPA / GDPR / FERPA), 7. Design & UX Direction (WCAG 2.2 AA) (+17 more)
+Cohesion: 0.21
+Nodes (9): BaalVikas — Project Map, Backend (`server/`), Top-Level Layout, authMiddleware(), DEMO_PROFILES, jwt, verifyToken(), { Server } (+1 more)
 
 ### Community 5 - "studentService.js"
 Cohesion: 0.13
@@ -88,39 +100,39 @@ Nodes (26): awardPointsToStudent(), createNewStudent(), deleteStudent(), editStu
 
 ### Community 6 - "fees.js"
 Cohesion: 0.15
-Nodes (26): createNewFee(), deleteFeeRecord(), feeSummary(), listFees(), listFeesByStudent(), payFeeOnline(), recordFeePayment(), sendFeeReminder() (+18 more)
+Nodes (29): createNewFee(), deleteFeeRecord(), feeSummary(), listFees(), listFeesByStudent(), payFeeOnline(), recordFeePayment(), sendFeeReminder() (+21 more)
 
-### Community 7 - "messageController.js"
-Cohesion: 0.17
-Nodes (17): createChatMessage(), createNewThread(), listEligibleUsers(), listMessages(), markAllRead(), markRead(), validate(), express (+9 more)
+### Community 7 - "App.jsx"
+Cohesion: 0.12
+Nodes (15): App(), AppContent(), MODAL_MAP, Toast(), GlobalSearch(), AnnouncementModal(), AssignClassModal(), EditParentModal() (+7 more)
 
-### Community 8 - "getIO"
-Cohesion: 0.21
-Nodes (18): createNewComplaint(), escalateComplaintById(), listComplaints(), replyToComplaintById(), resolveComplaintById(), express, createComplaint(), escalateComplaint() (+10 more)
+### Community 8 - "notificationService.js"
+Cohesion: 0.09
+Nodes (40): createNewComplaint(), escalateComplaintById(), listComplaints(), replyToComplaintById(), resolveComplaintById(), clearAllRead(), deleteOne(), DEMO_IDS (+32 more)
 
 ### Community 9 - "DashboardPage.jsx"
-Cohesion: 0.29
-Nodes (9): ActivityFeed(), BehaviorOverview(), MiniLBList(), MiniPodium(), StatsGrid(), LegoBrickIcon(), DashboardPage(), isLive() (+1 more)
+Cohesion: 0.18
+Nodes (14): ActivityFeed(), BehaviorOverview(), MiniLBList(), MiniPodium(), StatsGrid(), LegoBrickIcon(), AddFeeModal(), EditStudentModal() (+6 more)
 
 ### Community 10 - "dependencies"
-Cohesion: 0.14
-Nodes (14): groq-sdk, helmet, jsonwebtoken, morgan, socket.io, zod, dependencies, express@^4.19.2 (+6 more)
+Cohesion: 0.12
+Nodes (22): cors, express-rate-limit, groq-sdk, helmet, jsonwebtoken, morgan, socket.io, zod (+14 more)
 
 ### Community 11 - "app.js"
-Cohesion: 0.18
-Nodes (11): cors, cors@^2.8.5, cors, express, helmet, limiter, morgan, rateLimit (+3 more)
+Cohesion: 0.22
+Nodes (9): cors, express, helmet, limiter, morgan, rateLimit, errorHandler(), notFoundHandler() (+1 more)
 
 ### Community 12 - "bcryptjs"
 Cohesion: 0.17
 Nodes (8): bcryptjs, bcryptjs@^3.0.3, bcrypt, prisma, { PrismaClient }, bcrypt, prisma, { PrismaClient }
 
-### Community 13 - "server/package.json"
-Cohesion: 0.20
-Nodes (11): express-rate-limit, nodemon, prisma, express-rate-limit@^7.4.0, description, devDependencies, nodemon@^3.1.4, prisma@^5.16.2 (+3 more)
+### Community 13 - "devDependencies"
+Cohesion: 0.40
+Nodes (5): nodemon, prisma, devDependencies, nodemon@^3.1.4, prisma@^5.16.2
 
-### Community 14 - "Sidebar.jsx"
-Cohesion: 0.36
-Nodes (7): AppLayout(), getAvatarKey(), NavIcon(), Sidebar(), SUBTITLES, Topbar(), NAV_DEFS
+### Community 14 - "nepal.js"
+Cohesion: 0.14
+Nodes (22): AppLayout(), getAvatarKey(), NavIcon(), Sidebar(), SUBTITLES, Topbar(), RecordPaymentModal(), SendReminderModal() (+14 more)
 
 ### Community 15 - "dbSync.js"
 Cohesion: 0.39
@@ -142,23 +154,47 @@ Nodes (7): scripts, db:cleanup, db:seed, dev, prisma:generate, prisma:push, star
 Cohesion: 0.40
 Nodes (4): RewardTiers(), TIER_BORDERS, TIER_COLORS, TIER_ICONS
 
+### Community 23 - "BaalVikas — Product & Technical Blueprint (Nepal Launch Edition)"
+Cohesion: 0.11
+Nodes (15): BaalVikas — Project Rules, 1. Vision & Positioning, 2. Benchmark (Global + Nepal), 3. Core Roles & Permissions (RBAC), 4. Nepal Localization Standards (Core Differentiators), 5. Architecture, 6. Data Model (`server/prisma/schema.prisma`), 7. Security & Child-Privacy Compliance (Nepal Privacy Act 2075 + Children's Act 2075) (+7 more)
+
+### Community 24 - "react"
+Cohesion: 0.19
+Nodes (10): AttendanceModal(), STATUSES, PRESET_TAGS, TeacherTagModal(), AttendanceBar(), C, StudentCard(), useStudentAvatar() (+2 more)
+
+### Community 25 - "lucide-react"
+Cohesion: 0.21
+Nodes (9): LeaderboardRow(), Podium(), AwardModal(), POINT_OPTIONS, ComplaintModal(), PRIORITY_CONFIG, LeaderboardPage(), MILESTONES (+1 more)
+
+### Community 26 - "AttendanceReportsPage.jsx"
+Cohesion: 0.28
+Nodes (8): AttendanceReportsPage(), COLORS, DAY_ABBR, LABELS, MiniCalendar(), SEG_ORDER, todayGlobal, TrendChart()
+
+### Community 27 - "BaalVikas — Design System (`DESIGN.md`)"
+Cohesion: 0.33
+Nodes (5): 1. Visual Direction, 2. Color Tokens (`client/src/index.css`), 3. Typography (English + नेपाली), 4. Layout & Interaction Standards, BaalVikas — Design System (`DESIGN.md`)
+
+### Community 28 - "DailyLogPage.jsx"
+Cohesion: 0.50
+Nodes (4): ACTIVITIES, DailyLogPage(), MOODS, todayStr()
+
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `express` connect `routes/index.js` to `notificationService.js`, `studentService.js`, `fees.js`, `messageController.js`, `getIO`, `dependencies`, `app.js`, `server/package.json`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Should `useApp` be split into smaller, more focused modules?**
-  _Cohesion score 0.052868391451068614 - nodes in this community are weakly interconnected._
-- **Why does `prisma` connect `notificationService.js` to `routes/index.js`, `studentService.js`, `fees.js`, `messageController.js`, `getIO`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `BaalVikas — Project Map` connect `socket.js` to `nepal.js`?**
+  _High betweenness centrality (0.479) - this node is a cross-community bridge._
+- **Should `AppContext.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.12233285917496443 - nodes in this community are weakly interconnected._
 - **Should `notificationService.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10365853658536585 - nodes in this community are weakly interconnected._
 - **Should `client/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.07657657657657657 - nodes in this community are weakly interconnected._
 - **Should `routes/index.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.08253968253968254 - nodes in this community are weakly interconnected._
-- **Should `socket.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07056451612903226 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06753246753246753 - nodes in this community are weakly interconnected._
+- **Should `studentService.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.12903225806451613 - nodes in this community are weakly interconnected._
+- **Should `fees.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.14772727272727273 - nodes in this community are weakly interconnected._

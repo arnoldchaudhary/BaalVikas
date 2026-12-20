@@ -8,14 +8,15 @@
   --mint:#3BB89A;
   --bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F5F3EF;
   --border:#E8E4DC;--border2:#D8D3C8;
-  --text:#1E1C19;--text2:#5C5849;--text3:#9C9484;
+  --text:#1E1C19;--text2:#5C5849;--text3:#6F695B;
   --sidebar-w:240px;--topbar-h:64px;
   --shadow:0 2px 12px rgba(0,0,0,0.08);
   --shadow-lg:0 8px 32px rgba(0,0,0,0.12);
   --radius:12px;--radius-lg:16px;--radius-xl:24px;
 }
 html,body{height:100%;overflow:hidden}
-body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+body{font-family:'Nunito','Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 #root{width:100%;max-width:100%;margin:0;text-align:left;min-height:100vh;display:flex;flex-direction:column}
 
 /* ─── LOGIN ─────────────────────────────── */

@@ -11,7 +11,13 @@ async function getEligibleUsers(user) {
       role: { in: roles },
       id: { not: user.userId }
     },
-    select: { id: true, name: true, role: true, email: true }
+    select: {
+      id: true,
+      name: true,
+      role: true,
+      // Zero contact sharing: never expose personal emails to parents
+      ...(user.role !== 'PARENT' ? { email: true } : {}),
+    }
   });
   return users;
 }
@@ -89,7 +95,10 @@ async function getMessages(user) {
       if (u) {
         participantNames[uid] = u.name;
         participantRoles[uid] = u.role;
-        participantEmails[uid] = u.email || '';
+        // Zero contact sharing: omit other users' emails for parent accounts
+        if (user.role !== 'PARENT' || uid === resolvedUserId) {
+          participantEmails[uid] = u.email || '';
+        }
         participantAvis[uid] = u.name.substring(0, 2).toUpperCase();
       }
     }
@@ -240,26 +249,25 @@ async function createThread(user, payload) {
     return { threadId: existing.id };
   }
 
-  const newThreadData = {
-    participantIds: [resolvedSenderId, resolvedRecipientId],
-    readBy: text ? [resolvedSenderId] : [],
-    preview: text || "New conversation",
-    timeLabel: time || 'Now',
-  };
+  const newThread = await prisma.messageThread.create({
+    data: {
+      participantIds: [resolvedSenderId, resolvedRecipientId],
+      readBy: text ? [resolvedSenderId] : [],
+      preview: text || "New conversation",
+      timeLabel: time || 'Now',
+    }
+  });
 
   if (text) {
-    newThreadData.chats = {
-      create: {
+    await prisma.messageChat.create({
+      data: {
+        threadId: newThread.id,
         senderId: resolvedSenderId,
-        text: text,
-        timeLabel: time || 'Now'
-      }
-    };
+        text,
+        timeLabel: time || 'Now',
+      },
+    });
   }
-
-  const newThread = await prisma.messageThread.create({
-    data: newThreadData
-  });
 
   return { threadId: newThread.id };
 }
@@ -273,10 +281,18 @@ async function markThreadRead(threadId, user) {
     } catch {}
   }
 
-  const thread = await prisma.messageThread.findUnique({ where: { id: threadId }, select: { id: true, readBy: true } });
+  const thread = await prisma.messageThread.findUnique({
+    where: { id: threadId },
+    select: { id: true, readBy: true, participantIds: true },
+  });
   if (!thread) {
     const err = new Error("Thread not found");
     err.statusCode = 404;
+    throw err;
+  }
+  if (!thread.participantIds.includes(resolvedUserId) && !thread.participantIds.includes(user.userId)) {
+    const err = new Error("Unauthorized");
+    err.statusCode = 403;
     throw err;
   }
 

@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "client/src/App.jsx": {
-    "mtime": 1797757465.982107,
-    "seen": 1797757510.9458008,
-    "ast_hash": "7467102cec0f2b12291b6a06c79b3b90",
+    "mtime": 1797759423.7779775,
+    "seen": 1797759880.8246381,
+    "ast_hash": "aff07151e240f44e1920c800c2a30338",
     "semantic_hash": ""
   },
   "client/src/api/index.js": {
@@ -60,15 +60,15 @@
     "semantic_hash": ""
   },
   "client/src/components/Layout/Sidebar.jsx": {
-    "mtime": 1797756578.977386,
-    "seen": 1797757510.9458075,
-    "ast_hash": "4558505365a2bef92cf34aa3cebc4834",
+    "mtime": 1797759424.121801,
+    "seen": 1797759880.8246534,
+    "ast_hash": "b61dbc627153e8530448d0438ff6bf40",
     "semantic_hash": ""
   },
   "client/src/components/Layout/Topbar.jsx": {
-    "mtime": 1797756578.977386,
-    "seen": 1797757510.9458084,
-    "ast_hash": "5b985c69ea049cd958ac3ef03c3ac69c",
+    "mtime": 1797759424.470474,
+    "seen": 1797759880.824655,
+    "ast_hash": "8cf807a581402f6a15bbbd22ce2039ae",
     "semantic_hash": ""
   },
   "client/src/components/Leaderboard/LeaderboardRow.jsx": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "client/src/components/Modals/AddFeeModal.jsx": {
-    "mtime": 1797756578.9843853,
-    "seen": 1797757510.9458132,
-    "ast_hash": "e64edf2d514f85299ac36fb2061ca194",
+    "mtime": 1797759468.345528,
+    "seen": 1797759880.8246658,
+    "ast_hash": "abbc836f7ad78a8e7d43e8fadebb1c0b",
     "semantic_hash": ""
   },
   "client/src/components/Modals/AnnouncementModal.jsx": {
@@ -180,15 +180,15 @@
     "semantic_hash": ""
   },
   "client/src/components/Modals/RecordPaymentModal.jsx": {
-    "mtime": 1797756578.9923842,
-    "seen": 1797757510.9458215,
-    "ast_hash": "fd3fac3c70a617d3bff4cf06e289ba17",
+    "mtime": 1797759468.6672227,
+    "seen": 1797759880.8246832,
+    "ast_hash": "abd1abbcb43cba1a9c50959409d2d352",
     "semantic_hash": ""
   },
   "client/src/components/Modals/SendReminderModal.jsx": {
-    "mtime": 1797756578.994384,
-    "seen": 1797757510.9458222,
-    "ast_hash": "69a626d30011b5d8d325c397b585d4d0",
+    "mtime": 1797759469.0189466,
+    "seen": 1797759880.8246849,
+    "ast_hash": "28b1cff14ffed75998f8721d0c4590b4",
     "semantic_hash": ""
   },
   "client/src/components/Modals/StudentDetailModal.jsx": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "client/src/components/NotificationPanel.jsx": {
-    "mtime": 1797757465.2826726,
-    "seen": 1797757510.9458268,
-    "ast_hash": "076b462c50a90b19b268add531e4815d",
+    "mtime": 1797759681.302159,
+    "seen": 1797759880.824694,
+    "ast_hash": "cd956af862ef3f891f9b56c14401fd4b",
     "semantic_hash": ""
   },
   "client/src/components/Students/AttendanceBar.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "client/src/contexts/AppContext.jsx": {
-    "mtime": 1797757465.6352718,
-    "seen": 1797757510.9458296,
-    "ast_hash": "a3a107e3c8e6216649476c9925b56416",
+    "mtime": 1797759423.4293132,
+    "seen": 1797759880.8246996,
+    "ast_hash": "d1cd4715165571ce99f9adeac5c9573c",
     "semantic_hash": ""
   },
   "client/src/hooks/useSocket.js": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "client/src/index.css": {
-    "mtime": 1797756579.0053844,
-    "seen": 1797757510.9458327,
-    "ast_hash": "383a28e76dbc9785f7ba0c269d2dcc60",
+    "mtime": 1797759392.181468,
+    "seen": 1797759880.8247023,
+    "ast_hash": "c7f1682799f118656bccd6620df19b69",
     "semantic_hash": ""
   },
   "client/src/main.jsx": {
@@ -306,21 +306,21 @@
     "semantic_hash": ""
   },
   "client/src/pages/FeesPage.jsx": {
-    "mtime": 1797756579.0103843,
-    "seen": 1797757510.9458385,
-    "ast_hash": "c3eb99871a72ae4f33abb71fa5043725",
+    "mtime": 1797759467.9788146,
+    "seen": 1797759880.824712,
+    "ast_hash": "0863fa437253f2c6ff8d76a445424249",
     "semantic_hash": ""
   },
   "client/src/pages/LeaderboardPage.jsx": {
-    "mtime": 1797756579.0103843,
-    "seen": 1797757510.9458392,
-    "ast_hash": "c2c4a1696ba01d4e17184e8519905e55",
+    "mtime": 1797759469.3684654,
+    "seen": 1797759880.8247135,
+    "ast_hash": "e28530ea994e93948b8492899f59af94",
     "semantic_hash": ""
   },
   "client/src/pages/Login.jsx": {
-    "mtime": 1797756579.0123844,
-    "seen": 1797757510.9458396,
-    "ast_hash": "178e32af44b95d9941ec67fd2dc97ffe",
+    "mtime": 1797759680.949546,
+    "seen": 1797759880.8247147,
+    "ast_hash": "ec31b18be39daefac77aeb241487aba7",
     "semantic_hash": ""
   },
   "client/src/pages/MessagesPage.jsx": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "server/src/services/feeService.js": {
-    "mtime": 1797756581.581909,
-    "seen": 1797757510.945867,
-    "ast_hash": "e122366b551b6bc2bdfa0f0b61d50c3d",
+    "mtime": 1797759390.4629965,
+    "seen": 1797759880.8247879,
+    "ast_hash": "b1f47ccf14cb9cb98b62cdf8eff4dabe",
     "semantic_hash": ""
   },
   "server/src/services/messageService.js": {
-    "mtime": 1797756581.581909,
-    "seen": 1797757510.9458675,
-    "ast_hash": "681d0d6429120d3d77cb782c76995185",
+    "mtime": 1797759391.4888153,
+    "seen": 1797759880.8247893,
+    "ast_hash": "f39ac9602fe0840b9549c25f2dea8e66",
     "semantic_hash": ""
   },
   "server/src/services/noticeService.js": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797757490.3135326,
-    "seen": 1797757510.9458733,
-    "ast_hash": "3f8a825eddbeb2b107b1c9b16563ad12",
+    "mtime": 1797758801.9392896,
+    "seen": 1797759880.8248022,
+    "ast_hash": "62cd56aa6693aa661f79521a7072693d",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -660,39 +660,63 @@
     "semantic_hash": ""
   },
   "client/index.html": {
-    "mtime": 1797756578.960381,
-    "seen": 1797757510.9458747,
-    "ast_hash": "d33eb745e757664902628627e077ef79",
+    "mtime": 1797759391.8499465,
+    "seen": 1797759880.824806,
+    "ast_hash": "713b681ae960c16d4683f789c09006ce",
     "semantic_hash": ""
   },
   "docs/BLUEPRINT.md": {
-    "mtime": 1797757490.8512697,
-    "seen": 1797757510.9458754,
-    "ast_hash": "5e87e7843545d003c454fd39b28e223c",
+    "mtime": 1797758801.6695337,
+    "seen": 1797759880.8248072,
+    "ast_hash": "a4cfdeb95b3dd05ed1cf8d8755f1c10e",
     "semantic_hash": ""
   },
   "docs/CHECKPOINT.md": {
-    "mtime": 1797757491.4869423,
-    "seen": 1797757510.945876,
-    "ast_hash": "0fe57fa04fdb943c58f4f89378413c22",
+    "mtime": 1797759871.2820294,
+    "seen": 1797759880.8248084,
+    "ast_hash": "6903832e852e01eb1b250e6c1a2fcfa0",
     "semantic_hash": ""
   },
   "docs/MAP.md": {
-    "mtime": 1797757491.1379044,
-    "seen": 1797757510.9458766,
-    "ast_hash": "04b11d3e0605a3aa0f0defe4023e7dee",
+    "mtime": 1797759870.933784,
+    "seen": 1797759880.824811,
+    "ast_hash": "9a2a688ea1b6348ca157af76aabab0db",
     "semantic_hash": ""
   },
   "assets/favicon.svg": {
-    "mtime": 1797756579.0193841,
-    "seen": 1797757510.945877,
-    "ast_hash": "b473d2f5d72910be45ebb4bf41669cee",
+    "mtime": 1797759363.5441256,
+    "seen": 1797759880.8248122,
+    "ast_hash": "d57df3760879023edfebff438405f7a9",
     "semantic_hash": ""
   },
   "client/public/favicon.svg": {
-    "mtime": 1797756578.965385,
-    "seen": 1797757510.9458778,
-    "ast_hash": "7e840862161341271697daa99a40d76b",
+    "mtime": 1797759363.287464,
+    "seen": 1797759880.8248138,
+    "ast_hash": "d57df3760879023edfebff438405f7a9",
+    "semantic_hash": ""
+  },
+  "client/src/utils/nepal.js": {
+    "mtime": 1797759363.817325,
+    "seen": 1797759880.8247309,
+    "ast_hash": "a7a92055bcc2051f09549068071ef855",
+    "semantic_hash": ""
+  },
+  "docs/DESIGN.md": {
+    "mtime": 1797759362.9901142,
+    "seen": 1797759880.8248098,
+    "ast_hash": "f15a1cc512acfebc199b13b1adf53efd",
+    "semantic_hash": ""
+  },
+  "client/package-lock.json": {
+    "mtime": 1797759388.8833303,
+    "seen": 1797759880.824815,
+    "ast_hash": "9c6d41eee7de4f218d471d869fea24cf",
+    "semantic_hash": ""
+  },
+  "server/package-lock.json": {
+    "mtime": 1797759673.0570605,
+    "seen": 1797759880.8248165,
+    "ast_hash": "66ba6a7a1d0f2f1537c074c0e45fc9a6",
     "semantic_hash": ""
   }
 }

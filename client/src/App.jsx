@@ -12,6 +12,10 @@ import ComplaintsPage from './pages/ComplaintsPage';
 import MyChildPage from './pages/MyChildPage';
 import AttendanceReportsPage from './pages/AttendanceReportsPage';
 import DailyLogPage from './pages/DailyLogPage';
+import FeesPage from './pages/FeesPage';
+import AddFeeModal from './components/Modals/AddFeeModal';
+import RecordPaymentModal from './components/Modals/RecordPaymentModal';
+import SendReminderModal from './components/Modals/SendReminderModal';
 import AwardModal from './components/Modals/AwardModal';
 import ComplaintModal from './components/Modals/ComplaintModal';
 import StudentModal from './components/Modals/StudentModal';
@@ -56,6 +60,9 @@ const MODAL_MAP = {
   addBehaviour: AddBehaviourModal,
   manageUsers: UserManagementModal,
   noticeDetail: NoticeDetailModal,
+  addFee: AddFeeModal,
+  recordPayment: RecordPaymentModal,
+  sendReminder: SendReminderModal,
 };
 
 function Toast({ message }) {
@@ -98,6 +105,7 @@ function AppContent() {
       case 'myChild': return <MyChildPage />;
       case 'attendanceReports': return <AttendanceReportsPage />;
       case 'dailyLog': return <DailyLogPage />;
+      case 'fees': return <FeesPage />;
       default: return <DashboardPage onNavigate={handleNavigate} />;
     }
   };

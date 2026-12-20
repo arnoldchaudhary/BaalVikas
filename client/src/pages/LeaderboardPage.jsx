@@ -1,18 +1,78 @@
 import { useState, useMemo } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { School } from 'lucide-react';
+import { School, Award, Sparkles, ShieldCheck } from 'lucide-react';
 import Podium from '../components/Leaderboard/Podium';
 import LeaderboardRow from '../components/Leaderboard/LeaderboardRow';
+
+const MILESTONES = [
+  { area: 'Practical Life', skills: ['Pouring & Transferring', 'Self-Care & Tidying', 'Grace & Courtesy'] },
+  { area: 'Sensorial', skills: ['Color & Size Sorting', 'Shape Recognition', 'Sound & Texture'] },
+  { area: 'Language', skills: ['Story Listening', 'Sound Letters', 'Drawing & Expression'] },
+  { area: 'Math', skills: ['Counting 1–10', 'Pattern Matching', 'Number Rods'] },
+];
 
 export default function LeaderboardPage() {
   const { students, currentLBFilter, setCurrentLBFilter, getScaledLeaderboard, currentRole, user, getTeacherClassrooms, hasAssignedClasses } = useApp();
   const [classFilter, setClassFilter] = useState('all');
 
+  // Privacy Act 2075 + Montessori pedagogy: parents only see their own child's growth (never peer rankings)
+  if (currentRole === 'parent') {
+    const email = (user?.email || '').toLowerCase();
+    const myChildren = students.filter(s => (s.parentEmail || '').toLowerCase() === email);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ background: 'var(--primary-pale)', border: '1px solid var(--primary-light)', borderRadius: 14, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <ShieldCheck size={20} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+          <div style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 700 }}>
+            Private Child Growth View — we celebrate each child&apos;s own Montessori journey without public rankings.
+          </div>
+        </div>
+
+        {myChildren.length === 0 ? (
+          <div className="empty-state">
+            <Award size={44} style={{ color: 'var(--primary)', opacity: 0.6 }} />
+            <p>Ask your school Admin to link your child&apos;s profile to see growth badges and milestones.</p>
+          </div>
+        ) : myChildren.map(child => {
+          const pts = child.pts || child.behaviorScore || 0;
+          const badge = pts >= 80 ? 'Sprouting Leader' : pts >= 40 ? 'Curious Explorer' : 'Little Seed';
+          return (
+            <div key={child.id} className="card">
+              <div className="card-header">
+                <div>
+                  <div className="card-title">{child.name || child.fullName}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600 }}>{child.class || child.className}</div>
+                </div>
+                <span className="stat-tag tag-green" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 0 }}>
+                  <Sparkles size={13} /> {badge} · {pts} pts
+                </span>
+              </div>
+              <div className="card-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                {MILESTONES.map(m => (
+                  <div key={m.area} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 12, padding: 14 }}>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary)', marginBottom: 8 }}>{m.area}</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {m.skills.map(sk => (
+                        <div key={sk} style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--gold)', flexShrink: 0 }} />
+                          {sk}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   let visibleStudents = students;
   if (currentRole === 'teacher') {
     const assigned = getTeacherClassrooms(user?.email);
-    if (assigned.length > 0) visibleStudents = students.filter(s => assigned.includes(s.class));
-    else visibleStudents = [];
+    visibleStudents = assigned.length > 0 ? students.filter(s => assigned.includes(s.class)) : [];
   }
 
   const allClasses = useMemo(() => {
@@ -21,7 +81,6 @@ export default function LeaderboardPage() {
   }, [visibleStudents]);
 
   const filtered = classFilter === 'all' ? visibleStudents : visibleStudents.filter(s => s.class === classFilter);
-
   const lbList = getScaledLeaderboard(currentLBFilter).filter(s => filtered.find(f => f.id === s.id));
   const maxPts = lbList[0]?.pts || 1;
 
@@ -36,7 +95,7 @@ export default function LeaderboardPage() {
   if (currentRole === 'teacher' && !hasAssignedClasses(user?.email)) {
     return (
       <div className="empty-state">
-        <div className="empty-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text3)', opacity: 0.3 }}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div className="empty-icon"><Award size={44} style={{ color: 'var(--text3)', opacity: 0.4 }} /></div>
         <p>You must be assigned to a class by the admin to access this feature.</p>
       </div>
     );
@@ -44,6 +103,9 @@ export default function LeaderboardPage() {
 
   return (
     <>
+      <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 700, marginBottom: 12 }}>
+        Internal staff view only — parents see only their own child&apos;s private growth &amp; badges.
+      </div>
       <div className="filter-row" style={{ marginBottom: 16 }}>
         {chips.map(c => (
           <div key={c.key} className={`filter-chip${currentLBFilter === c.key ? ' active' : ''}`} onClick={() => setCurrentLBFilter(c.key)}>

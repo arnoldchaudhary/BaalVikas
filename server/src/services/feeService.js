@@ -1,4 +1,5 @@
 const prisma = require("../lib/prisma");
+const { createNotification } = require("./notificationService");
 
 function mapStatus(status) {
   return status.toLowerCase();
@@ -8,15 +9,30 @@ function mapTerm(term) {
   return term.toLowerCase().replace(/_/g, "-");
 }
 
-function mapFee(fee) {
+function formatNPR(amount) {
+  return `Rs. ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(amount) || 0)}`;
+}
+
+async function attachStudents(fees) {
+  const ids = [...new Set(fees.map((f) => f.studentId).filter(Boolean))];
+  if (ids.length === 0) return {};
+  const students = await prisma.student.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, fullName: true, className: true, parentEmail: true, parentName: true },
+  });
+  return Object.fromEntries(students.map((s) => [s.id, s]));
+}
+
+function mapFee(fee, studentMap = {}, includeParentContact = true) {
+  const student = studentMap[fee.studentId] || null;
   const balance = fee.amount - (fee.amountPaid || 0);
   return {
     id: fee.id,
     studentId: fee.studentId,
-    studentName: fee.student ? fee.student.fullName : null,
-    studentClass: fee.student ? fee.student.className : null,
-    parentEmail: fee.student ? fee.student.parentEmail : null,
-    parentName: fee.student ? fee.student.parentName : null,
+    studentName: student ? student.fullName : null,
+    studentClass: student ? student.className : null,
+    parentEmail: includeParentContact && student ? student.parentEmail : null,
+    parentName: student ? student.parentName : null,
     schoolId: fee.schoolId || null,
     title: fee.title,
     description: fee.description || null,
@@ -42,8 +58,9 @@ function computeStatus(amount, amountPaid, dueDate) {
 
 async function getFees(user) {
   let where = {};
+  const isParent = user.role === "PARENT";
 
-  if (user.role === "PARENT") {
+  if (isParent) {
     const parentEmail = user.email;
     if (!parentEmail) {
       const err = new Error("Parent email not found in token.");
@@ -62,16 +79,14 @@ async function getFees(user) {
   const fees = await prisma.fee.findMany({
     where,
     orderBy: { createdAt: "desc" },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
   });
-
-  return fees.map(mapFee);
+  const studentMap = await attachStudents(fees);
+  return fees.map((f) => mapFee(f, studentMap, !isParent));
 }
 
 async function getFeesByStudent(studentId, user) {
-  if (user.role === "PARENT") {
+  const isParent = user.role === "PARENT";
+  if (isParent) {
     const parentEmail = user.email;
     const student = await prisma.student.findUnique({ where: { id: studentId } });
     if (!student || !parentEmail || student.parentEmail?.toLowerCase() !== parentEmail.toLowerCase()) {
@@ -84,12 +99,9 @@ async function getFeesByStudent(studentId, user) {
   const fees = await prisma.fee.findMany({
     where: { studentId },
     orderBy: { createdAt: "desc" },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
   });
-
-  return fees.map(mapFee);
+  const studentMap = await attachStudents(fees);
+  return fees.map((f) => mapFee(f, studentMap, !isParent));
 }
 
 async function createFee(data, user) {
@@ -121,15 +133,30 @@ async function createFee(data, user) {
       status,
       dueDate,
     },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
   });
 
-  return mapFee(fee);
+  // Notify linked parent in real time inside the app
+  if (student.parentEmail) {
+    const parentUser = await prisma.user.findUnique({
+      where: { email: student.parentEmail.toLowerCase() },
+      select: { id: true },
+    }).catch(() => null);
+    if (parentUser) {
+      await createNotification({
+        userId: parentUser.id,
+        role: "PARENT",
+        title: `New Fee: ${fee.title}`,
+        body: `${formatNPR(fee.amount)} for ${student.fullName}${fee.dueDate ? ` · Due ${fee.dueDate.toISOString().slice(0, 10)}` : ""}`,
+        type: "fee",
+        link: "fees",
+      });
+    }
+  }
+
+  return mapFee(fee, { [student.id]: student }, true);
 }
 
-// Admin/Teacher records an offline payment (cash, cheque, bank transfer)
+// Admin/Teacher records an offline payment (cash, cheque, bank/QR transfer)
 async function recordPayment(id, data, user) {
   if (user.role === "PARENT") {
     const err = new Error("Parents cannot record offline payments.");
@@ -157,33 +184,27 @@ async function recordPayment(id, data, user) {
       paymentMethod: data.paymentMethod || "CASH",
       paidBy: user.name || user.email,
     },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
   });
 
-  return mapFee(updated);
+  const studentMap = await attachStudents([updated]);
+  return mapFee(updated, studentMap, true);
 }
 
-// Parent pays online — marks full balance as paid instantly
+// Parent pays online — marks full balance as paid (wire live eSewa/Khalti/Fonepay in Phase 4)
 async function payOnline(id, user) {
-  const existing = await prisma.fee.findUnique({
-    where: { id },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
-  });
-
+  const existing = await prisma.fee.findUnique({ where: { id } });
   if (!existing) {
     const err = new Error("Fee record not found");
     err.statusCode = 404;
     throw err;
   }
 
-  // Parents can only pay fees linked to their own children
+  const studentMap = await attachStudents([existing]);
+  const student = studentMap[existing.studentId];
+
   if (user.role === "PARENT") {
     const parentEmail = user.email;
-    if (!existing.student.parentEmail || existing.student.parentEmail.toLowerCase() !== parentEmail.toLowerCase()) {
+    if (!student?.parentEmail || student.parentEmail.toLowerCase() !== parentEmail.toLowerCase()) {
       const err = new Error("Unauthorized");
       err.statusCode = 403;
       throw err;
@@ -205,12 +226,9 @@ async function payOnline(id, user) {
       paymentMethod: "ONLINE",
       paidBy: user.name || user.email,
     },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
   });
 
-  return mapFee(updated);
+  return mapFee(updated, studentMap, user.role !== "PARENT");
 }
 
 async function sendReminder(id, data, user) {
@@ -220,35 +238,46 @@ async function sendReminder(id, data, user) {
     throw err;
   }
 
-  const fee = await prisma.fee.findUnique({
-    where: { id },
-    include: {
-      student: { select: { fullName: true, className: true, parentEmail: true, parentName: true } },
-    },
-  });
-
+  const fee = await prisma.fee.findUnique({ where: { id } });
   if (!fee) {
     const err = new Error("Fee record not found");
     err.statusCode = 404;
     throw err;
   }
 
-  if (!fee.student.parentEmail) {
-    const err = new Error("No parent email on file for this student.");
+  const studentMap = await attachStudents([fee]);
+  const student = studentMap[fee.studentId];
+  if (!student?.parentEmail) {
+    const err = new Error("No linked parent account found for this student.");
     err.statusCode = 400;
     throw err;
   }
 
-  const balance = fee.amount - (fee.amountPaid || 0);
-  const defaultMsg = `Dear ${fee.student.parentName || "Parent"}, this is a reminder that a fee of $${balance.toFixed(2)} is outstanding for ${fee.student.fullName} (${fee.title}). Please log in to the Axion portal to pay online or contact the school.`;
-
+  const balance = Math.max(0, fee.amount - (fee.amountPaid || 0));
+  const dueText = fee.dueDate ? ` (Due: ${fee.dueDate.toISOString().slice(0, 10)})` : "";
+  const defaultMsg = `Reminder: ${formatNPR(balance)} is outstanding for ${student.fullName} — ${fee.title}${dueText}. Please check Fees in BaalVikas.`;
   const reminderMessage = data.message || defaultMsg;
-  console.log(`[FEE REMINDER] To: ${fee.student.parentEmail} | ${reminderMessage}`);
+
+  const parentUser = await prisma.user.findUnique({
+    where: { email: student.parentEmail.toLowerCase() },
+    select: { id: true },
+  }).catch(() => null);
+
+  if (parentUser) {
+    await createNotification({
+      userId: parentUser.id,
+      role: "PARENT",
+      title: `Fee Reminder: ${fee.title}`,
+      body: reminderMessage,
+      type: "fee",
+      link: "fees",
+    });
+  }
 
   return {
     sent: true,
-    to: fee.student.parentEmail,
-    studentName: fee.student.fullName,
+    inAppDelivered: Boolean(parentUser),
+    studentName: student.fullName,
     message: reminderMessage,
     feeTitle: fee.title,
     balance,

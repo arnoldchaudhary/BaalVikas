@@ -1,10 +1,13 @@
 # Checkpoint — BaalVikas
 
-- **Goal:** Launch a clean, secure, **Nepal-ready** `BaalVikas` Montessori SaaS (mobile-first Web/PWA) with rules, blueprint, map, and `graphify` index.
-- **Status:** Phase 1 complete locally (`a03eee5` + Nepal blueprint commit); GitHub repo creation pending (`arnoldchaudhary/BaalVikas`).
+- **Goal:** Clean, secure, **Nepal-ready** `BaalVikas` Montessori SaaS (mobile-first Web/PWA) with zero-contact-sharing in-app messaging, rules, blueprint, map, and `graphify` index.
+- **Status:** **Phase 2 complete locally** (build green, 0 server syntax errors, 0 browser console errors).
 - **Done:**
-  - Copied 116 necessary files from `Baal-Vikas-System` (dropped 2,904 `node_modules/` files, `.env`, boilerplate, dead `/schools` stack, 3 unused modals).
-  - Fixed critical security/bugs: gated `demo-token`, restricted `/api/auth/register` to `PARENT`, added Socket.IO JWT auth (shared `verifyToken`), fixed `recipientId`/`recipientIds` & `NotificationPanel` ESM `io` import, fixed chatbot IDOR/substring/`JSON.parse`, removed broken `/app` route, fixed `check_counts.js` & `api/index.js` double-body read, removed unused deps.
-  - Updated `docs/BLUEPRINT.md` and `AGENTS.md` for **Nepal launch** (NPR, eSewa/Khalti/Fonepay, BS/AD dual calendar, EN/नेपाली, PWA, Privacy Act 2075 & Children's Act 2075, private growth badges) and flagship **in-app real-time communication hub** (auto-linked chat with zero contact sharing, live notice board, fee reminders, child activity alerts).
-- **Key Decisions:** Web-first PWA over native apps for v1; keep `FeesPage` ready to wire with NPR (`Rs.`); defer multi-campus (`School`) & live merchant gateways to Phase 4.
-- **Exact Next Step:** Confirm Phase 2 start (install `taste-skill`, `logo-design-skill`, `playwright-cli`; wire `FeesPage` in NPR; add EN/नेपाली + BS date helper; refactor `LeaderboardPage` -> private Growth/Milestones) and push to GitHub once repo exists.
+  - Installed `design-taste-frontend`, `taste-copywriting`, `logo-design`, and `@playwright/cli`; installed `client/` and `server/` npm dependencies.
+  - Branded app with **BaalVikas** logo (`B` + sprouting marigold leaf SVG), calm Montessori `docs/DESIGN.md`, `Noto Sans Devanagari` + `Nunito`, and WCAG `:focus-visible` outlines.
+  - Added `client/src/utils/nepal.js` (`formatNPR`, verified `adToBS` — `2026-12-20` = `5 Poush 2083 BS`, `formatDualDate`, EN/नेपाली `t()`), sidebar language toggle, and topbar dual BS/AD date.
+  - Wired `FeesPage` + `AddFeeModal`/`RecordPaymentModal`/`SendReminderModal` in **NPR (`Rs.`)** with live in-app fee notifications; fixed `feeService.js` (missing Prisma relation) & `messageService.js` (zero parent email exposure, thread read RBAC, separate chat creation).
+  - Removed plaintext password storage (`axion_last_pass`), locked signup UI to `PARENT`, and converted parent `LeaderboardPage` into private **Child Growth & Milestones**.
+  - Verified `npm run build` (`653ms`), server `node --check` (0 errors), and desktop/mobile screenshots via `playwright-cli` (0 errors, 0 warnings).
+- **Key Files:** `docs/DESIGN.md`, `docs/BLUEPRINT.md`, `client/src/utils/nepal.js`, `server/src/services/feeService.js`, `server/src/services/messageService.js`.
+- **Exact Next Step:** Configure `server/.env` (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`) + run `npm run prisma:generate`, push `main` to GitHub (`https://github.com/arnoldchaudhary/BaalVikas`), then start **Phase 3** (remaining controller RBAC/Zod audit, PWA manifest/offline shell, bulk daily logs, consent/audit log).

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { useApp } from '../contexts/AppContext';
-import { MessageSquare, AlertTriangle, CalendarX, Megaphone, Activity, Bell, UtensilsCrossed, Bed, Star, X, Check } from 'lucide-react';
+import { MessageSquare, AlertTriangle, CalendarX, Megaphone, Activity, Bell, UtensilsCrossed, CreditCard, Star, X, Check } from 'lucide-react';
 import { requestJSON } from '../api';
 import { API_BASE, SOCKET_URL } from '../config';
 
@@ -14,6 +14,7 @@ const TYPE_ICONS = {
   message: { icon: MessageSquare, color: '#06b6d4' },
   notice: { icon: Megaphone, color: '#ec4899' },
   behavior: { icon: Activity, color: '#f97316' },
+  fee: { icon: CreditCard, color: '#2E7D6B' },
 };
 
 export default function NotificationPanel({ open, onClose, onNavigate }) {

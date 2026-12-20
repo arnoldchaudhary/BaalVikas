@@ -6,17 +6,18 @@ import { API_BASE, SOCKET_URL } from '../config';
 const AppContext = createContext(null);
 
 export const ROLES = {
-  admin: { name: 'Admin User', role: 'Administrator', avi: 'AD', color: 'var(--primary)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:text-bottom;margin-right:6px"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" x2="20" y1="8" y2="14"/><line x1="23" x2="17" y1="11" y2="11"/></svg> Register Student', ctaFn: 'openStudentModal', school: '' },
-  teacher: { name: 'Teacher', role: 'Teacher', avi: 'TC', color: 'var(--sky)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:text-bottom;margin-right:6px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Award Points', ctaFn: 'openAwardModal', school: '' },
-  parent: { name: 'Parent', role: 'Parent', avi: 'PA', color: 'var(--coral)', pages: ['dashboard', 'myChild', 'detection', 'messages', 'complaints', 'attendanceReports'], cta: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:text-bottom;margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg> File Complaint', ctaFn: 'openComplaintModal', school: '' },
+  admin: { name: 'Admin User', role: 'Administrator', avi: 'AD', color: 'var(--primary)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'fees', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: 'Register Student', ctaFn: 'openStudentModal', school: '' },
+  teacher: { name: 'Teacher', role: 'Teacher', avi: 'TC', color: 'var(--sky)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'fees', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: 'Award Points', ctaFn: 'openAwardModal', school: '' },
+  parent: { name: 'Parent', role: 'Parent', avi: 'PA', color: 'var(--coral)', pages: ['dashboard', 'myChild', 'fees', 'leaderboard', 'detection', 'messages', 'complaints', 'attendanceReports'], cta: 'File Complaint', ctaFn: 'openComplaintModal', school: '' },
 };
 
 export const NAV_DEFS = {
   dashboard: { label: 'Dashboard', icon: 'LayoutDashboard', section: 'Overview' },
   students: { label: 'Students', icon: 'Users', section: 'Overview' },
-  detection: { label: 'Detection', icon: 'Video', section: 'Overview' },
+  detection: { label: 'Live View', icon: 'Video', section: 'Overview' },
   dailyLog: { label: 'Daily Log', icon: 'Notebook', section: 'Overview' },
-  leaderboard: { label: 'Leaderboard', icon: 'Trophy', section: 'Engagement' },
+  fees: { label: 'Fees (NPR)', icon: 'CreditCard', section: 'Operations' },
+  leaderboard: { label: 'Growth & Badges', icon: 'Trophy', section: 'Engagement' },
   messages: { label: 'Messages', icon: 'MessageSquare', section: 'Engagement' },
   complaints: { label: 'Complaints', icon: 'ClipboardList', section: 'Engagement' },
   myChild: { label: 'My Child', icon: 'Star', section: 'Overview' },
@@ -47,6 +48,15 @@ export function AppProvider({ children }) {
   const [complaints, setComplaints] = useState([]);
   const [messages, setMessages] = useState([]);
   const [activities, setActivities] = useState([]);
+  const [fees, setFees] = useState([]);
+  const [lang, setLang] = useState(() => localStorage.getItem('bv_lang') || 'en');
+  const toggleLang = useCallback(() => {
+    setLang(prev => {
+      const next = prev === 'en' ? 'ne' : 'en';
+      localStorage.setItem('bv_lang', next);
+      return next;
+    });
+  }, []);
 
   // UI state
   const [notifCount, setNotifCount] = useState(0);
@@ -316,7 +326,7 @@ export function AppProvider({ children }) {
     const profile = { role: data.user.role.toLowerCase(), user: data.user };
     localStorage.setItem('axion_profile', JSON.stringify(profile));
     localStorage.setItem('axion_last_email', email);
-    if (password) localStorage.setItem('axion_last_pass', password);
+    localStorage.removeItem('axion_last_pass'); // Never store plaintext passwords
     setCurrentRole(data.user.role.toLowerCase());
     setUser(data.user);
     setCurrentMsgId(null);
@@ -928,10 +938,79 @@ export function AppProvider({ children }) {
     return list;
   }, [students]);
 
+  const loadFeesData = useCallback(async () => {
+    try {
+      const res = await requestJSON(`${API_BASE}/fees`);
+      setFees(Array.isArray(res?.items) ? res.items : []);
+    } catch {
+      // Keep current list on transient network error
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isLoggedIn && user) loadFeesData();
+  }, [isLoggedIn, user, loadFeesData]);
+
+  const submitAddFee = useCallback(async (payload) => {
+    try {
+      const res = await requestJSON(`${API_BASE}/fees`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res?.item) setFees(prev => [res.item, ...prev]);
+      closeModal();
+      showToast('✓ Fee record added (parent notified)');
+    } catch (e) {
+      showToast(e.message || 'Could not add fee');
+    }
+  }, [closeModal, showToast]);
+
+  const submitRecordPayment = useCallback(async (feeId, amountPaid, note, paymentMethod = 'CASH') => {
+    try {
+      const res = await requestJSON(`${API_BASE}/fees/${feeId}/pay`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amountPaid, note, paymentMethod }),
+      });
+      if (res?.item) setFees(prev => prev.map(f => f.id === feeId ? res.item : f));
+      closeModal();
+      showToast('✓ Payment recorded');
+    } catch (e) {
+      showToast(e.message || 'Could not record payment');
+    }
+  }, [closeModal, showToast]);
+
+  const submitSendReminder = useCallback(async (feeId, message) => {
+    try {
+      await requestJSON(`${API_BASE}/fees/${feeId}/remind`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message || undefined }),
+      });
+      closeModal();
+      showToast('✓ In-app fee reminder sent');
+    } catch (e) {
+      showToast(e.message || 'Could not send reminder');
+    }
+  }, [closeModal, showToast]);
+
+  const deleteFeeRecord = useCallback(async (feeId) => {
+    try {
+      await requestJSON(`${API_BASE}/fees/${feeId}`, { method: 'DELETE' });
+      setFees(prev => prev.filter(f => f.id !== feeId));
+      showToast('✓ Fee record deleted');
+    } catch (e) {
+      showToast(e.message || 'Could not delete fee');
+    }
+  }, [showToast]);
+
   const roleConfig = ROLES[currentRole] || ROLES.admin;
 
   const value = {
     isLoggedIn, setIsLoggedIn, user, setUser, currentRole, setCurrentRole, roleConfig,
+    lang, setLang, toggleLang,
+    fees, setFees, loadFeesData, submitAddFee, submitRecordPayment, submitSendReminder, deleteFeeRecord,
     currentPage, setCurrentPage, currentMsgId, setCurrentMsgId,
     currentMsgRoleFilter, setCurrentMsgRoleFilter,
     currentStudentFilter, setCurrentStudentFilter,

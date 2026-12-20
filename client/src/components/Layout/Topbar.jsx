@@ -1,21 +1,23 @@
 import { NAV_DEFS, useApp } from '../../contexts/AppContext';
+import { formatDualDate, t } from '../../utils/nepal';
 import { Bell, UserPlus, Star, FileWarning, Megaphone, Search } from 'lucide-react';
 
 const SUBTITLES = {
   dashboard: 'School overview',
   students: 'Student management',
   detection: '',
-  leaderboard: 'Points ranking',
-  messages: 'Communication hub',
+  fees: 'NPR fees & in-app reminders',
+  leaderboard: 'Montessori progress & badges',
+  messages: 'Private in-app hub (no contact sharing)',
   complaints: 'All complaints',
   myChild: 'Your child\'s progress',
 };
 
 export default function Topbar({ onOpenSidebar, onOpenModal, onToggleNotif, notifCount, onOpenSearch }) {
-  const { currentPage, roleConfig, currentRole, openModal } = useApp();
+  const { currentPage, currentRole, openModal, lang } = useApp();
   const d = NAV_DEFS[currentPage];
-  const title = d?.label || currentPage;
-  const sub = SUBTITLES[currentPage] || '';
+  const title = t(currentPage, lang) || d?.label || currentPage;
+  const sub = currentPage === 'dashboard' ? formatDualDate(new Date(), lang) : (SUBTITLES[currentPage] || '');
 
   const ctaLabels = { admin: 'Register Student', teacher: 'Award Points', parent: 'File Complaint' };
   const ctaIcons = { admin: UserPlus, teacher: Star, parent: FileWarning };

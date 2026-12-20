@@ -6,7 +6,7 @@ Clean Montessori Management System (React 19 + Vite | Express + Socket.IO | Mong
 - `client/` — React 19 + Vite frontend (`package.json`, `vite.config.js`, `eslint.config.js`, `vercel.json`, `.env.example`)
 - `server/` — Express + Socket.IO + Prisma backend (`package.json`, `.env.example`, `prisma/schema.prisma`)
 - `assets/` — Brand favicons (`favicon.ico`, `favicon.svg`)
-- `docs/` — `BLUEPRINT.md`, `MAP.md`, `CHECKPOINT.md`
+- `docs/` — `BLUEPRINT.md`, `DESIGN.md`, `MAP.md`, `CHECKPOINT.md`
 - `scripts/`, `tests/` — Reserved for helper scripts and automated tests
 - `graphify-out/` — Local AST code graph (`graph.json`, `GRAPH_REPORT.md`, `graph.html`)
 - `AGENTS.md`, `CLAUDE.md`, `README.md`, `.gitignore` — Rules, docs, Git hygiene
@@ -14,10 +14,9 @@ Clean Montessori Management System (React 19 + Vite | Express + Socket.IO | Mong
 ## Frontend (`client/src/`)
 - Entry: `main.jsx` -> `App.jsx` (state-switched pages + `MODAL_MAP`)
 - Core: `config.js`, `api/index.js`, `contexts/AppContext.jsx`, `hooks/useSocket.js`
-- Active Pages (9 + Login): `DashboardPage`, `StudentsPage`, `DetectionPage`, `LeaderboardPage`, `MessagesPage`, `ComplaintsPage`, `MyChildPage`, `AttendanceReportsPage`, `DailyLogPage`, `Login`
-- Ready to Wire (1): `FeesPage.jsx` (+ `AddFeeModal`, `RecordPaymentModal`, `SendReminderModal`)
-- Components: `Layout/`, `Dashboard/`, `Leaderboard/`, `Students/`, `GlobalSearch.jsx`, `NotificationPanel.jsx`, `LegoBrickIcon.jsx`, `Modals/`
-- Utils: `utils/dbSync.js`, `utils/seedData.js`
+- Active Pages (10 + Login): `DashboardPage`, `StudentsPage`, `DetectionPage`, `FeesPage` (NPR + BS/AD + in-app reminders), `LeaderboardPage` (private child growth view for parents), `MessagesPage`, `ComplaintsPage`, `MyChildPage`, `AttendanceReportsPage`, `DailyLogPage`, `Login`
+- Components: `Layout/`, `Dashboard/`, `Leaderboard/`, `Students/`, `GlobalSearch.jsx`, `NotificationPanel.jsx`, `LegoBrickIcon.jsx`, `Modals/` (`AddFeeModal`, `RecordPaymentModal`, `SendReminderModal` wired)
+- Utils: `utils/nepal.js` (`formatNPR`, `adToBS`, `formatDualDate`, EN/नेपाली `t()`), `utils/dbSync.js`, `utils/seedData.js`
 
 ## Backend (`server/`)
 - Entry: `src/server.js` -> `src/app.js` -> `src/routes/index.js` | Realtime: `src/socket.js` | DB: `src/lib/prisma.js`
