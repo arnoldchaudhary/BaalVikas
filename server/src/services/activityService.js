@@ -5,8 +5,22 @@ const {
   buildActivityMessage,
 } = require("./notificationService");
 
-async function getActivities() {
+async function getActivities(user) {
+  let where = {};
+  if (user?.role === "PARENT") {
+    const linked = user.email
+      ? await prisma.student.findMany({
+          where: { parentEmail: { equals: user.email, mode: "insensitive" } },
+          select: { id: true },
+        })
+      : [];
+    const allowedIds = linked.map((s) => s.id);
+    where = allowedIds.length > 0
+      ? { OR: [{ studentId: null }, { studentId: { in: allowedIds } }] }
+      : { studentId: null };
+  }
   const activities = await prisma.activity.findMany({
+    where,
     orderBy: { id: "desc" },
   });
 

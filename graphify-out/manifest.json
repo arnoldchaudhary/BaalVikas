@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "client/src/main.jsx": {
-    "mtime": 1797756579.0063844,
-    "seen": 1797757510.9458334,
-    "ast_hash": "fea14ab3912e89ddcf92490b076fcabf",
+    "mtime": 1797763809.3336575,
+    "seen": 1797763990.1994176,
+    "ast_hash": "9c2c15e8896f41d49fa764379b5ac900",
     "semantic_hash": ""
   },
   "client/src/pages/AttendanceReportsPage.jsx": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "server/src/controllers/activityController.js": {
-    "mtime": 1797756581.5728927,
-    "seen": 1797757510.945848,
-    "ast_hash": "2390e4387bc19b579ac78de8ceee215d",
+    "mtime": 1797763839.9695005,
+    "seen": 1797763990.199451,
+    "ast_hash": "e77748f29014156e4badc09d32c78101",
     "semantic_hash": ""
   },
   "server/src/controllers/attendanceController.js": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "server/src/controllers/dataBlobController.js": {
-    "mtime": 1797756581.5738924,
-    "seen": 1797757510.9458504,
-    "ast_hash": "3d954a185b2e5b357df0cf552312a86d",
+    "mtime": 1797763796.779968,
+    "seen": 1797763990.1994565,
+    "ast_hash": "d03e3b334daa5a3def548caf4fc7f8a7",
     "semantic_hash": ""
   },
   "server/src/controllers/feeController.js": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "server/src/controllers/studentController.js": {
-    "mtime": 1797756581.574893,
-    "seen": 1797757510.9458528,
-    "ast_hash": "da8acde23c3d7ffa43c0deb0acb74911",
+    "mtime": 1797763785.2309597,
+    "seen": 1797763990.1994624,
+    "ast_hash": "9ced4127ed8ac6bb3c4435218eb1d083",
     "semantic_hash": ""
   },
   "server/src/lib/prisma.js": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "server/src/middleware/authMiddleware.js": {
-    "mtime": 1797757451.5868707,
-    "seen": 1797757510.945854,
-    "ast_hash": "51d7eb32defa9ed56feff5382ffd23a5",
+    "mtime": 1797763784.1891346,
+    "seen": 1797763990.1994653,
+    "ast_hash": "4512dcde3db1c2a14f9e5f5fbc2d0011",
     "semantic_hash": ""
   },
   "server/src/middleware/errorHandler.js": {
@@ -480,21 +480,21 @@
     "semantic_hash": ""
   },
   "server/src/routes/activities.js": {
-    "mtime": 1797756581.5774045,
-    "seen": 1797757510.9458554,
-    "ast_hash": "498d81eb5e83c6143f294327d5e367a6",
+    "mtime": 1797763797.8227105,
+    "seen": 1797763990.1994693,
+    "ast_hash": "a0114c66ea4e3817ea9d527af038715b",
     "semantic_hash": ""
   },
   "server/src/routes/attendance.js": {
-    "mtime": 1797756581.5774045,
-    "seen": 1797757510.945856,
-    "ast_hash": "9a4de0511f0f41b6932d234366b1d841",
+    "mtime": 1797763797.1131692,
+    "seen": 1797763990.1994705,
+    "ast_hash": "ca1b21407c5a551b1b9cfaf97b02e66c",
     "semantic_hash": ""
   },
   "server/src/routes/auth.js": {
-    "mtime": 1797756581.5774045,
-    "seen": 1797757510.9458568,
-    "ast_hash": "f342c11a38120b1a912cca9bf15a43fe",
+    "mtime": 1797763784.5548463,
+    "seen": 1797763990.1994722,
+    "ast_hash": "9b279da0eb498d52d89908cc9e1ad8fe",
     "semantic_hash": ""
   },
   "server/src/routes/chatbot.js": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "server/src/routes/dataBlob.js": {
-    "mtime": 1797756581.5784037,
-    "seen": 1797757510.9458587,
-    "ast_hash": "b7ac49521b04b89047e8018cf521b17b",
+    "mtime": 1797763796.3941236,
+    "seen": 1797763990.1994765,
+    "ast_hash": "adb806b3f009beb9990f17365a741026",
     "semantic_hash": ""
   },
   "server/src/routes/fees.js": {
@@ -534,15 +534,15 @@
     "semantic_hash": ""
   },
   "server/src/routes/notifications.js": {
-    "mtime": 1797756581.5794036,
-    "seen": 1797757510.945862,
-    "ast_hash": "15a36853e209259181cd86f0f08b09cf",
+    "mtime": 1797763797.4478693,
+    "seen": 1797763990.1994824,
+    "ast_hash": "b5d30676c7b5d25644b4616fa8313181",
     "semantic_hash": ""
   },
   "server/src/routes/students.js": {
-    "mtime": 1797756581.5804045,
-    "seen": 1797757510.9458628,
-    "ast_hash": "41dd95d374089067ba1d9952bb6d0ba4",
+    "mtime": 1797763785.9223633,
+    "seen": 1797763990.1994839,
+    "ast_hash": "84e956eb8a96d639566d88d442ee47be",
     "semantic_hash": ""
   },
   "server/src/routes/users.js": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "server/src/services/activityService.js": {
-    "mtime": 1797756581.5804045,
-    "seen": 1797757510.9458644,
-    "ast_hash": "d8795410a70d6695e7a34c53a2a3d327",
+    "mtime": 1797763839.6102772,
+    "seen": 1797763990.199488,
+    "ast_hash": "fdca5f4f08252ab2710a77b2a2e1f59b",
     "semantic_hash": ""
   },
   "server/src/services/attendanceService.js": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "server/src/services/dataBlobService.js": {
-    "mtime": 1797756581.581909,
-    "seen": 1797757510.9458663,
-    "ast_hash": "f083d710bffdb7b0ae18c4deb45b9df7",
+    "mtime": 1797763839.2498658,
+    "seen": 1797763990.1994925,
+    "ast_hash": "983860f5da4bbbf738f7dc24223cbc03",
     "semantic_hash": ""
   },
   "server/src/services/feeService.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "server/src/services/studentService.js": {
-    "mtime": 1797756581.582914,
-    "seen": 1797757510.9458692,
-    "ast_hash": "a0263ae7bc06ddd600e1a442d6702dea",
+    "mtime": 1797763784.888955,
+    "seen": 1797763990.1994994,
+    "ast_hash": "d55d20264f4e6106b4e1bb000389b39d",
     "semantic_hash": ""
   },
   "server/src/socket.js": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797758801.9392896,
-    "seen": 1797759880.8248022,
-    "ast_hash": "62cd56aa6693aa661f79521a7072693d",
+    "mtime": 1797763540.410906,
+    "seen": 1797763990.1995099,
+    "ast_hash": "49507457f02f14afbaa90c41068ce69d",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "client/index.html": {
-    "mtime": 1797759391.8499465,
-    "seen": 1797759880.824806,
-    "ast_hash": "713b681ae960c16d4683f789c09006ce",
+    "mtime": 1797763808.9681296,
+    "seen": 1797763990.1995142,
+    "ast_hash": "3d1d7014dcf21b51fcd93da713158589",
     "semantic_hash": ""
   },
   "docs/BLUEPRINT.md": {
@@ -672,15 +672,15 @@
     "semantic_hash": ""
   },
   "docs/CHECKPOINT.md": {
-    "mtime": 1797759871.2820294,
-    "seen": 1797759880.8248084,
-    "ast_hash": "6903832e852e01eb1b250e6c1a2fcfa0",
+    "mtime": 1797763974.2327557,
+    "seen": 1797763990.1995168,
+    "ast_hash": "10f2863dcde456a723771a2b060ec56f",
     "semantic_hash": ""
   },
   "docs/MAP.md": {
-    "mtime": 1797759870.933784,
-    "seen": 1797759880.824811,
-    "ast_hash": "9a2a688ea1b6348ca157af76aabab0db",
+    "mtime": 1797763973.872135,
+    "seen": 1797763990.1995196,
+    "ast_hash": "57a678ace805d9d43b3bb9cc16fc08ba",
     "semantic_hash": ""
   },
   "assets/favicon.svg": {
@@ -705,6 +705,24 @@
     "mtime": 1797759362.9901142,
     "seen": 1797759880.8248098,
     "ast_hash": "f15a1cc512acfebc199b13b1adf53efd",
+    "semantic_hash": ""
+  },
+  "client/public/sw.js": {
+    "mtime": 1797763808.6297085,
+    "seen": 1797763990.1993494,
+    "ast_hash": "b08d79bae453c20a0bc831ff27c43eb3",
+    "semantic_hash": ""
+  },
+  "tests/rbac-smoke.js": {
+    "mtime": 1797763876.403811,
+    "seen": 1797763990.1995082,
+    "ast_hash": "d96552701d0db54beefa34925e590da5",
+    "semantic_hash": ""
+  },
+  "docs/PRIVACY_POLICY.md": {
+    "mtime": 1797763829.8616433,
+    "seen": 1797763990.199521,
+    "ast_hash": "1d2c2d24e522e550f9d0ae1ea64ba29e",
     "semantic_hash": ""
   },
   "client/package-lock.json": {

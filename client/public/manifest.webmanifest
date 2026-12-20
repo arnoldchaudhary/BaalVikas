@@ -1,0 +1,21 @@
+{
+  "name": "BaalVikas — Montessori Management System",
+  "short_name": "BaalVikas",
+  "description": "Private, calm Montessori management for Nepal — real-time chat, attendance, daily logs, NPR fees, and growth milestones.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#2E7D6B",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

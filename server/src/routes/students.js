@@ -1,6 +1,7 @@
 const express = require("express");
 const { listStudents, createNewStudent, awardPointsToStudent, updateStudentParent, editStudent, deleteStudent, updateBehaviourScoreOfStudent } = require("../controllers/studentController");
 const { validate } = require("../middleware/validate");
+const { requireRole } = require("../middleware/authMiddleware");
 const { studentParamSchema, createStudentSchema, awardPointsSchema, behaviourSchema } = require("../validators/studentValidators");
 
 const router = express.Router();
@@ -36,11 +37,11 @@ router.get("/my-child", async (req, res, next) => {
     next(error);
   }
 });
-router.post("/", validate(createStudentSchema, "body"), createNewStudent);
-router.post("/:id/award", validate(studentParamSchema, "params"), validate(awardPointsSchema, "body"), awardPointsToStudent);
-router.patch("/:id/parent", validate(studentParamSchema, "params"), updateStudentParent);
-router.put("/:id", validate(studentParamSchema, "params"), editStudent);
-router.delete("/:id", validate(studentParamSchema, "params"), deleteStudent);
-router.patch("/:id/behaviour", validate(studentParamSchema, "params"), validate(behaviourSchema, "body"), updateBehaviourScoreOfStudent);
+router.post("/", requireRole("ADMIN", "TEACHER"), validate(createStudentSchema, "body"), createNewStudent);
+router.post("/:id/award", requireRole("ADMIN", "TEACHER"), validate(studentParamSchema, "params"), validate(awardPointsSchema, "body"), awardPointsToStudent);
+router.patch("/:id/parent", requireRole("ADMIN", "TEACHER"), validate(studentParamSchema, "params"), updateStudentParent);
+router.put("/:id", requireRole("ADMIN", "TEACHER"), validate(studentParamSchema, "params"), editStudent);
+router.delete("/:id", requireRole("ADMIN"), validate(studentParamSchema, "params"), deleteStudent);
+router.patch("/:id/behaviour", requireRole("ADMIN", "TEACHER"), validate(studentParamSchema, "params"), validate(behaviourSchema, "body"), updateBehaviourScoreOfStudent);
 
 module.exports = router;

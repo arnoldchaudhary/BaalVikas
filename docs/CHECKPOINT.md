@@ -1,13 +1,11 @@
 # Checkpoint — BaalVikas
 
 - **Goal:** Clean, secure, **Nepal-ready** `BaalVikas` Montessori SaaS (mobile-first Web/PWA) with zero-contact-sharing in-app messaging, rules, blueprint, map, and `graphify` index.
-- **Status:** **Phase 2 complete locally** (build green, 0 server syntax errors, 0 browser console errors).
+- **Status:** **Phase 3 (RBAC, Auth Hardening, PWA, Privacy Policy) complete & verified** (`backup/pre-phase-3` tagged at `5b8df67`).
 - **Done:**
-  - Installed `design-taste-frontend`, `taste-copywriting`, `logo-design`, and `@playwright/cli`; installed `client/` and `server/` npm dependencies.
-  - Branded app with **BaalVikas** logo (`B` + sprouting marigold leaf SVG), calm Montessori `docs/DESIGN.md`, `Noto Sans Devanagari` + `Nunito`, and WCAG `:focus-visible` outlines.
-  - Added `client/src/utils/nepal.js` (`formatNPR`, verified `adToBS` — `2026-12-20` = `5 Poush 2083 BS`, `formatDualDate`, EN/नेपाली `t()`), sidebar language toggle, and topbar dual BS/AD date.
-  - Wired `FeesPage` + `AddFeeModal`/`RecordPaymentModal`/`SendReminderModal` in **NPR (`Rs.`)** with live in-app fee notifications; fixed `feeService.js` (missing Prisma relation) & `messageService.js` (zero parent email exposure, thread read RBAC, separate chat creation).
-  - Removed plaintext password storage (`axion_last_pass`), locked signup UI to `PARENT`, and converted parent `LeaderboardPage` into private **Child Growth & Milestones**.
-  - Verified `npm run build` (`653ms`), server `node --check` (0 errors), and desktop/mobile screenshots via `playwright-cli` (0 errors, 0 warnings).
-- **Key Files:** `docs/DESIGN.md`, `docs/BLUEPRINT.md`, `client/src/utils/nepal.js`, `server/src/services/feeService.js`, `server/src/services/messageService.js`.
-- **Exact Next Step:** Configure `server/.env` (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`) + run `npm run prisma:generate`, push `main` to GitHub (`https://github.com/arnoldchaudhary/BaalVikas`), then start **Phase 3** (remaining controller RBAC/Zod audit, PWA manifest/offline shell, bulk daily logs, consent/audit log).
+  - Added `requireRole()` middleware; locked write routes across `students`, `attendance`, `dataBlob`, `notifications`, and `activities`; scoped parent reads in `studentService`, `activityService`, and `dataBlobController` (linked children only, zero cross-child leaks).
+  - Added `authLimiter` (20 req/15m) + Zod schemas on `/api/auth/register` and `/api/auth/login`; replaced silent empty catches in `studentService.js` and unguarded `JSON.parse` in `dataBlobService.js`.
+  - Added installable **PWA** (`manifest.webmanifest`, `sw.js` static-shell-only cache, `main.jsx` registration) and `docs/PRIVACY_POLICY.md` (Nepal Privacy Act 2075 & Children's Act 2075 draft + नेपाली summary).
+  - Verified: 0 server JS syntax errors, `tests/rbac-smoke.js` PASS, `sw.js` valid, `client` `npm run build` green (1.32s), `playwright-cli` check (`manifestStatus: 200`, `swCount: 1`, `swState: activated`, 0 console errors/warnings).
+- **Key Files:** `server/src/routes/auth.js`, `server/src/middleware/authMiddleware.js`, `server/src/controllers/dataBlobController.js`, `client/public/sw.js`, `docs/PRIVACY_POLICY.md`, `tests/rbac-smoke.js`.
+- **Exact Next Step:** Add `server/.env` (`DATABASE_URL`, `JWT_SECRET`, `GROQ_API_KEY`) and run `npm run prisma:generate` to test live DB/chat end-to-end, or build next features (`ConsentRecord`, `AuditLog`, one-tap bulk daily logging, eSewa/Khalti/Fonepay in Phase 4).

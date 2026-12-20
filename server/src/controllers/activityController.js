@@ -2,7 +2,7 @@ const { getActivities, createActivity } = require("../services/activityService")
 
 async function listActivities(req, res, next) {
   try {
-    const items = await getActivities();
+    const items = await getActivities(req.user);
     res.json({ items });
   } catch (error) {
     next(error);

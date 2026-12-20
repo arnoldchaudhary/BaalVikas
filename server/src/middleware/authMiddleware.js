@@ -36,5 +36,15 @@ function authMiddleware(req, res, next) {
   }
 }
 
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ error: "Forbidden. Insufficient permissions." });
+    }
+    return next();
+  };
+}
+
 authMiddleware.verifyToken = verifyToken;
+authMiddleware.requireRole = requireRole;
 module.exports = authMiddleware;

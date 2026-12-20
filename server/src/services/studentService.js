@@ -23,8 +23,14 @@ function getTextColorForBg(bgColor) {
   return colorMap[bgColor] || 'var(--primary)';
 }
 
-async function getStudents() {
+async function getStudents(user) {
+  let where = {};
+  if (user?.role === "PARENT") {
+    if (!user.email) return [];
+    where = { parentEmail: { equals: user.email, mode: "insensitive" } };
+  }
   const students = await prisma.student.findMany({
+    where,
     orderBy: { behaviorScore: "desc" },
   });
 
@@ -181,7 +187,9 @@ async function awardPoints(id, data, actorId) {
     if (io) {
       io.emit("award_updated", { studentId: id, pts: student.behaviorScore });
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn("[studentService] award_updated emit failed:", e.message);
+  }
 
   return {
     id: student.id,
@@ -332,7 +340,9 @@ async function updateBehaviourScore(id, delta, actorId, description) {
     if (io) {
       io.emit("behaviour_updated", { studentId: id, pct: newPct });
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn("[studentService] behaviour_updated emit failed:", e.message);
+  }
 
   return { pts: existing.behaviorScore, pct: newPct };
 }

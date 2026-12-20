@@ -6,22 +6,23 @@ const {
   monthlyReport,
   weeklyReport,
 } = require("../controllers/attendanceController");
+const { requireRole } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// GET /api/attendance?date=YYYY-MM-DD  — get all records for a date
+// GET /api/attendance?date=YYYY-MM-DD  — get all records for a date (parents scoped in service)
 router.get("/", listByDate);
 
 // GET /api/attendance/report?month=YYYY-MM  — monthly report (admin/teacher)
-router.get("/report", monthlyReport);
+router.get("/report", requireRole("ADMIN", "TEACHER"), monthlyReport);
 
-// GET /api/attendance/weekly?weekStart=YYYY-MM-DD  — weekly report
-router.get("/weekly", weeklyReport);
+// GET /api/attendance/weekly?weekStart=YYYY-MM-DD  — weekly report (admin/teacher)
+router.get("/weekly", requireRole("ADMIN", "TEACHER"), weeklyReport);
 
 // GET /api/attendance/student/:studentId?from=YYYY-MM-DD&to=YYYY-MM-DD
 router.get("/student/:studentId", listByStudent);
 
-// POST /api/attendance  — save/upsert attendance for a day
-router.post("/", markAttendance);
+// POST /api/attendance  — save/upsert attendance for a day (admin/teacher)
+router.post("/", requireRole("ADMIN", "TEACHER"), markAttendance);
 
 module.exports = router;

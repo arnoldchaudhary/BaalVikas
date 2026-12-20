@@ -2,7 +2,7 @@ const { getStudents, createStudent, awardPoints, updateParent, updateStudent, re
 
 async function listStudents(req, res, next) {
   try {
-    const items = await getStudents();
+    const items = await getStudents(req.user);
     res.json({ items });
   } catch (error) {
     next(error);

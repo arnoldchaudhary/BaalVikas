@@ -12,14 +12,43 @@ async function listAllBlobs(req, res, next) {
   }
 }
 
+const PARENT_ALLOWED_BLOBS = new Set(["axion_daily_logs", "axion_teacher_tags", "axion_announcements"]);
+
 async function getBlobByKey(req, res, next) {
   try {
-    const data = await getBlob(req.params.key);
+    const { key } = req.params;
+    const isParent = req.user?.role === "PARENT";
+    if (isParent && !PARENT_ALLOWED_BLOBS.has(key)) {
+      return res.status(403).json({ error: "Forbidden. You do not have access to this data." });
+    }
+    const data = await getBlob(key);
     if (data === null) {
       res.status(404).json({ error: "Blob not found" });
       return;
     }
-    res.json({ key: req.params.key, data });
+    // Filter child-keyed blobs strictly to the parent's linked child(ren)
+    if (isParent && (key === "axion_daily_logs" || key === "axion_teacher_tags")) {
+      const email = req.user?.email;
+      const linked = email
+        ? await prisma.student.findMany({
+            where: { parentEmail: { equals: email, mode: "insensitive" } },
+            select: { id: true },
+          })
+        : [];
+      const allowed = new Set(linked.map((s) => s.id));
+      let parsed = data;
+      if (typeof data === "string") {
+        try { parsed = JSON.parse(data); } catch { parsed = {}; }
+      }
+      const filtered = {};
+      if (parsed && typeof parsed === "object") {
+        for (const [sid, val] of Object.entries(parsed)) {
+          if (allowed.has(sid)) filtered[sid] = val;
+        }
+      }
+      return res.json({ key, data: filtered });
+    }
+    res.json({ key, data });
   } catch (error) {
     next(error);
   }

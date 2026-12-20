@@ -1,8 +1,16 @@
 const prisma = require("../lib/prisma");
 
+function safeParse(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 async function getBlob(key) {
   const blob = await prisma.dataBlob.findUnique({ where: { key } });
-  return blob ? JSON.parse(blob.data) : null;
+  return blob ? safeParse(blob.data) : null;
 }
 
 async function upsertBlob(key, data) {
@@ -12,7 +20,7 @@ async function upsertBlob(key, data) {
     create: { key, data: json },
     update: { data: json },
   });
-  return { key: blob.key, data: JSON.parse(blob.data) };
+  return { key: blob.key, data: safeParse(blob.data) };
 }
 
 async function deleteBlob(key) {
