@@ -24,7 +24,12 @@
 - **Dual Calendar (BS / AD):** Store canonical ISO dates (`YYYY-MM-DD`) in DB; display **Bikram Sambat (BS)** primary with AD secondary across attendance, daily logs, notices, and fee due dates (academic year Baisakh–Chaitra, fiscal year Shrawan–Ashadh).
 - **Bilingual UI (English + नेपाली):** Clean i18n dictionary for UI labels, daily log buttons, notices, and fee receipts, using a crisp Devanagari-capable font (`Noto Sans Devanagari` + sans-serif).
 - **Nepal Fee & Payment Support (NPR / `Rs.`):** Start with `Rs.` formatting + manual Cash/Bank/Cheque/Static QR receipt tracking (Phase 2), then integrate merchant APIs (**eSewa, Khalti, Fonepay / ConnectIPS**) with PAN-ready receipts (Phase 3–4).
-- **Parent Communication Reality:** In-app real-time notifications + copy/share links for **WhatsApp / Viber**, plus optional **Nepal SMS gateway** fallback (e.g., Sparrow SMS / Aakash SMS) for urgent attendance/safety/fee alerts.
+- **In-App Real-Time Communication Hub (Flagship Feature — Zero Contact Sharing):**
+  - **Private In-App Chat:** Parents are automatically connected to their child's assigned Teacher(s) and Admin inside the app — **no searching contacts or sharing personal phone numbers/emails**.
+  - **Live Notice Board:** Real-time school-wide, class-targeted, or role-targeted notices pushed instantly via Socket.IO.
+  - **Automated & One-Click Fee Reminders:** NPR fee due/overdue reminders delivered directly as in-app notifications (with quick view of due amount & BS/AD due date).
+  - **Live Child Activity Notifications:** Instant alerts for check-in/out attendance, daily logs (meals, naps, mood), teacher observations, growth badges, and complaint updates.
+  - *Offline fallback:* Optional **Nepal SMS gateway** (Sparrow/Aakash SMS) strictly for urgent alerts when a parent has no internet — never exposing personal numbers to other users.
 
 ## 5. Architecture
 - **Frontend (`client/`):** React 19 + Vite SPA -> installable **PWA** (Phase 3), Socket.IO client with JWT handshake auth, centralized `API_BASE`/`SOCKET_URL` config.
@@ -62,7 +67,7 @@ Aligned with **Individual Privacy Act, 2075 (2018)**, **Act Relating to Children
   - Full RBAC/Zod audit + auth rate limits + privacy policy page.
   - Installable **PWA** (manifest + offline shell/graceful retry for weak 4G).
   - One-tap bulk daily logging + allergy/authorized-pickup badges + Montessori milestone matrix.
-  - `ConsentRecord` (photo/CCTV) + `AuditLog` + WhatsApp/Viber share links.
+  - `ConsentRecord` (photo/CCTV) + `AuditLog` + smart fee-reminder triggers + live notice/activity notification polish.
 - **Phase 4 — Payments, Validation & Scale**
   - Live **eSewa, Khalti, Fonepay/ConnectIPS** merchant integration + SMS gateway (Sparrow/Aakash SMS).
   - Pilot with 1–2 Kathmandu/valley Montessori schools (optional `MiroFish` simulation before pricing launch).

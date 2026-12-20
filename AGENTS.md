@@ -9,6 +9,7 @@
    - Parents may only access their own linked child across REST, Socket.IO, and AI chatbot queries; no public cross-child rankings/leaderboards.
    - Socket.IO connections must verify JWT on handshake and only join `socket.userId`'s room.
    - Never swallow errors silently or leak another student's data via substring matching.
+   - Keep communication **in-app first** (auto-linked parent ↔ child's teacher ↔ admin via Socket.IO); never expose personal phone numbers or emails between users in chat/notice UIs.
 5. **Nepal Localization, UX & Accessibility (WCAG 2.2 AA + Mobile-First PWA):**
    - Display **NPR (`Rs.`)** for fees, store canonical ISO dates (`YYYY-MM-DD`) and render **BS (Bikram Sambat) + AD**, and support **English + नेपाली** (`Noto Sans Devanagari`).
    - Calm Montessori palette (deep teal/slate primary, warm earth/green accents, high-contrast status badges).
