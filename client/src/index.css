@@ -86,7 +86,7 @@ body{font-family:'Nunito','Noto Sans Devanagari',system-ui,sans-serif;background
 .card-action:hover{text-decoration:underline}
 
 /* ─── STATS GRID ─────────────────────────── */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}
 .stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
 .stat-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
 .stat-value{font-family:'Nunito',sans-serif;font-size:28px;font-weight:800;line-height:1.1;margin-bottom:4px;letter-spacing:-0.5px}

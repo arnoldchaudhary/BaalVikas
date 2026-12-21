@@ -57,7 +57,7 @@ export default function ActivityFeed({ onNavigate }) {
     const safeIdx = Math.min(selectedChildIdx, myChildren.length - 1);
     const child = myChildren[safeIdx];
     const todayRec = rec[child.id];
-    const childRank = students.filter(s => (s.pts || 0) > (child.pts || 0)).length + 1;
+    const childBadge = (child.pts || 0) >= 80 ? 'Leader' : (child.pts || 0) >= 40 ? 'Explorer' : 'Seed';
 
     return (
       <div className="card mb-20">
@@ -96,9 +96,9 @@ export default function ActivityFeed({ onNavigate }) {
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>Behavior Score</div>
               <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--sky)' }}>{child.pct || 0}%</div>
             </div>
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'var(--coral-pale)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>Class Rank</div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--coral)' }}>#{childRank}</div>
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'var(--primary-pale)' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>Growth Badge</div>
+              <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--primary)' }}>{childBadge}</div>
             </div>
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function ActivityFeed({ onNavigate }) {
                   <div style={{ fontSize: 13, fontWeight: 800 }}>{cls.name}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>{cls.count} students</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>{cls.count} {cls.count === 1 ? 'student' : 'students'}</span>
                   <ArrowRight size={12} style={{ color: 'var(--text3)' }} />
                 </div>
               </div>

@@ -13,6 +13,7 @@ async function listAllBlobs(req, res, next) {
 }
 
 const PARENT_ALLOWED_BLOBS = new Set(["axion_daily_logs", "axion_teacher_tags", "axion_announcements"]);
+const EMPTY_DEFAULT_BLOBS = new Set(["axion_daily_logs", "axion_teacher_tags"]);
 
 async function getBlobByKey(req, res, next) {
   try {
@@ -23,6 +24,9 @@ async function getBlobByKey(req, res, next) {
     }
     const data = await getBlob(key);
     if (data === null) {
+      if (EMPTY_DEFAULT_BLOBS.has(key)) {
+        return res.json({ key, data: {} });
+      }
       res.status(404).json({ error: "Blob not found" });
       return;
     }

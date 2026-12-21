@@ -6,9 +6,9 @@ import { API_BASE, SOCKET_URL } from '../config';
 const AppContext = createContext(null);
 
 export const ROLES = {
-  admin: { name: 'Admin User', role: 'Administrator', avi: 'AD', color: 'var(--primary)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'fees', 'audit', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: 'Register Student', ctaFn: 'openStudentModal', school: '' },
-  teacher: { name: 'Teacher', role: 'Teacher', avi: 'TC', color: 'var(--sky)', pages: ['dashboard', 'students', 'detection', 'dailyLog', 'fees', 'leaderboard', 'messages', 'complaints', 'attendanceReports'], cta: 'Award Points', ctaFn: 'openAwardModal', school: '' },
-  parent: { name: 'Parent', role: 'Parent', avi: 'PA', color: 'var(--coral)', pages: ['dashboard', 'myChild', 'fees', 'leaderboard', 'detection', 'messages', 'complaints', 'attendanceReports'], cta: 'File Complaint', ctaFn: 'openComplaintModal', school: '' },
+  admin: { name: 'Admin User', role: 'Administrator', avi: 'AD', color: 'var(--primary)', pages: ['dashboard', 'students', 'attendanceReports', 'dailyLog', 'detection', 'fees', 'audit', 'leaderboard', 'messages', 'complaints'], cta: 'Register Student', ctaFn: 'openStudentModal', school: '' },
+  teacher: { name: 'Teacher', role: 'Teacher', avi: 'TC', color: 'var(--sky)', pages: ['dashboard', 'students', 'attendanceReports', 'dailyLog', 'detection', 'fees', 'leaderboard', 'messages', 'complaints'], cta: 'Award Points', ctaFn: 'openAwardModal', school: '' },
+  parent: { name: 'Parent', role: 'Parent', avi: 'PA', color: 'var(--coral)', pages: ['dashboard', 'myChild', 'attendanceReports', 'detection', 'fees', 'leaderboard', 'messages', 'complaints'], cta: 'File Complaint', ctaFn: 'openComplaintModal', school: '' },
 };
 
 export const NAV_DEFS = {

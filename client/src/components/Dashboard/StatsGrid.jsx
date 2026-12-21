@@ -106,7 +106,7 @@ export default function StatsGrid() {
               <div style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 600 }}>Total Points</div>
             </div>
           </div>
-          <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text3)', fontWeight: 600 }}>{totalStudents} students</div>
+          <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text3)', fontWeight: 600 }}>{totalStudents} {totalStudents === 1 ? 'student' : 'students'}</div>
         </div>
 
         {/* Open Complaints */}
