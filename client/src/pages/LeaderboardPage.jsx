@@ -3,19 +3,15 @@ import { useApp } from '../contexts/AppContext';
 import { School, Award, Sparkles, ShieldCheck } from 'lucide-react';
 import Podium from '../components/Leaderboard/Podium';
 import LeaderboardRow from '../components/Leaderboard/LeaderboardRow';
-
-const MILESTONES = [
-  { area: 'Practical Life', skills: ['Pouring & Transferring', 'Self-Care & Tidying', 'Grace & Courtesy'] },
-  { area: 'Sensorial', skills: ['Color & Size Sorting', 'Shape Recognition', 'Sound & Texture'] },
-  { area: 'Language', skills: ['Story Listening', 'Sound Letters', 'Drawing & Expression'] },
-  { area: 'Math', skills: ['Counting 1–10', 'Pattern Matching', 'Number Rods'] },
-];
+import MilestonesPanel from '../components/MilestonesPanel';
+import ConsentPanel from '../components/ConsentPanel';
 
 export default function LeaderboardPage() {
   const { students, currentLBFilter, setCurrentLBFilter, getScaledLeaderboard, currentRole, user, getTeacherClassrooms, hasAssignedClasses } = useApp();
   const [classFilter, setClassFilter] = useState('all');
+  const [selectedStudentId, setSelectedStudentId] = useState('');
 
-  // Privacy Act 2075 + Montessori pedagogy: parents only see their own child's growth (never peer rankings)
+  // Privacy Act 2075 + Montessori pedagogy: parents only see their own child's growth & consent (never peer rankings)
   if (currentRole === 'parent') {
     const email = (user?.email || '').toLowerCase();
     const myChildren = students.filter(s => (s.parentEmail || '').toLowerCase() === email);
@@ -24,7 +20,7 @@ export default function LeaderboardPage() {
         <div style={{ background: 'var(--primary-pale)', border: '1px solid var(--primary-light)', borderRadius: 14, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
           <ShieldCheck size={20} style={{ color: 'var(--primary)', flexShrink: 0 }} />
           <div style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 700 }}>
-            Private Child Growth View — we celebrate each child&apos;s own Montessori journey without public rankings.
+            Private Child Growth View — live Montessori milestones and consent controls for your child only.
           </div>
         </div>
 
@@ -36,31 +32,21 @@ export default function LeaderboardPage() {
         ) : myChildren.map(child => {
           const pts = child.pts || child.behaviorScore || 0;
           const badge = pts >= 80 ? 'Sprouting Leader' : pts >= 40 ? 'Curious Explorer' : 'Little Seed';
+          const name = child.name || child.fullName;
           return (
             <div key={child.id} className="card">
               <div className="card-header">
                 <div>
-                  <div className="card-title">{child.name || child.fullName}</div>
+                  <div className="card-title">{name}</div>
                   <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600 }}>{child.class || child.className}</div>
                 </div>
                 <span className="stat-tag tag-green" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 0 }}>
                   <Sparkles size={13} /> {badge} · {pts} pts
                 </span>
               </div>
-              <div className="card-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                {MILESTONES.map(m => (
-                  <div key={m.area} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 12, padding: 14 }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary)', marginBottom: 8 }}>{m.area}</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {m.skills.map(sk => (
-                        <div key={sk} style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--gold)', flexShrink: 0 }} />
-                          {sk}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div className="card-body">
+                <MilestonesPanel studentId={child.id} editable={false} />
+                <ConsentPanel studentId={child.id} studentName={name} readOnly={false} />
               </div>
             </div>
           );
@@ -83,6 +69,7 @@ export default function LeaderboardPage() {
   const filtered = classFilter === 'all' ? visibleStudents : visibleStudents.filter(s => s.class === classFilter);
   const lbList = getScaledLeaderboard(currentLBFilter).filter(s => filtered.find(f => f.id === s.id));
   const maxPts = lbList[0]?.pts || 1;
+  const activeStudent = visibleStudents.find(s => s.id === selectedStudentId) || visibleStudents[0] || null;
 
   const chips = [
     { key: 'today', label: 'Today' },
@@ -103,6 +90,38 @@ export default function LeaderboardPage() {
 
   return (
     <>
+      {activeStudent && (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="card-header">
+            <div>
+              <div className="card-title">Montessori Milestones &amp; Consent</div>
+              <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 600 }}>
+                Click any skill to cycle status (saved &amp; audited automatically).
+              </div>
+            </div>
+            <select
+              aria-label="Select student for milestones"
+              className="form-input"
+              style={{ width: 'auto', minWidth: 200 }}
+              value={activeStudent.id}
+              onChange={(e) => setSelectedStudentId(e.target.value)}
+            >
+              {visibleStudents.map(s => (
+                <option key={s.id} value={s.id}>{s.name || s.fullName} ({s.class || s.className})</option>
+              ))}
+            </select>
+          </div>
+          <div className="card-body">
+            <MilestonesPanel studentId={activeStudent.id} editable={true} />
+            <ConsentPanel
+              studentId={activeStudent.id}
+              studentName={activeStudent.name || activeStudent.fullName}
+              readOnly={currentRole !== 'admin'}
+            />
+          </div>
+        </div>
+      )}
+
       <div style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 700, marginBottom: 12 }}>
         Internal staff view only — parents see only their own child&apos;s private growth &amp; badges.
       </div>

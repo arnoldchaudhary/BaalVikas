@@ -15,8 +15,8 @@ Clean Montessori Management System (React 19 + Vite | Express + Socket.IO | Mong
 - Entry: `main.jsx` (registers `/sw.js` in prod) -> `App.jsx` (state-switched pages + `MODAL_MAP`)
 - PWA: `client/public/manifest.webmanifest`, `client/public/sw.js` (static shell only, never caches `/api/` or sockets)
 - Core: `config.js`, `api/index.js`, `contexts/AppContext.jsx`, `hooks/useSocket.js`
-- Active Pages (10 + Login): `DashboardPage`, `StudentsPage`, `DetectionPage`, `FeesPage` (NPR + BS/AD + in-app reminders), `LeaderboardPage` (private child growth view for parents), `MessagesPage`, `ComplaintsPage`, `MyChildPage`, `AttendanceReportsPage`, `DailyLogPage`, `Login`
-- Components: `Layout/`, `Dashboard/`, `Leaderboard/`, `Students/`, `GlobalSearch.jsx`, `NotificationPanel.jsx`, `LegoBrickIcon.jsx`, `Modals/` (`AddFeeModal`, `RecordPaymentModal`, `SendReminderModal` wired)
+- Active Pages (11 + Login): `DashboardPage`, `StudentsPage`, `DetectionPage`, `FeesPage` (NPR + BS/AD + in-app reminders), `AuditLogPage` (Admin only), `LeaderboardPage` (live Montessori milestones & consent; private child view for parents), `MessagesPage`, `ComplaintsPage`, `MyChildPage`, `AttendanceReportsPage`, `DailyLogPage`, `Login`
+- Components: `Layout/`, `Dashboard/`, `Leaderboard/`, `Students/`, `MilestonesPanel.jsx`, `ConsentPanel.jsx`, `GlobalSearch.jsx`, `NotificationPanel.jsx`, `LegoBrickIcon.jsx`, `Modals/` (`AddFeeModal`, `RecordPaymentModal`, `SendReminderModal` wired)
 - Utils: `utils/nepal.js` (`formatNPR`, `adToBS`, `formatDualDate`, EN/नेपाली `t()`), `utils/dbSync.js`, `utils/seedData.js`
 
 ## Backend (`server/`)

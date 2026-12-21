@@ -13,6 +13,7 @@ import MyChildPage from './pages/MyChildPage';
 import AttendanceReportsPage from './pages/AttendanceReportsPage';
 import DailyLogPage from './pages/DailyLogPage';
 import FeesPage from './pages/FeesPage';
+import AuditLogPage from './pages/AuditLogPage';
 import AddFeeModal from './components/Modals/AddFeeModal';
 import RecordPaymentModal from './components/Modals/RecordPaymentModal';
 import SendReminderModal from './components/Modals/SendReminderModal';
@@ -106,6 +107,7 @@ function AppContent() {
       case 'attendanceReports': return <AttendanceReportsPage />;
       case 'dailyLog': return <DailyLogPage />;
       case 'fees': return <FeesPage />;
+      case 'audit': return <AuditLogPage />;
       default: return <DashboardPage onNavigate={handleNavigate} />;
     }
   };

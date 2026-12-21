@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { NAV_DEFS, useApp } from '../../contexts/AppContext';
 import { t } from '../../utils/nepal';
-import { LayoutDashboard, Users, Video, Trophy, MessageSquare, ClipboardList, Star, CreditCard, ClipboardCheck, Notebook, LogOut, Circle } from 'lucide-react';
+import { LayoutDashboard, Users, Video, Trophy, MessageSquare, ClipboardList, Star, CreditCard, ClipboardCheck, Notebook, ShieldCheck, LogOut, Circle } from 'lucide-react';
 
 const getAvatarKey = (email) => email ? `axion_avatar_${email.replace(/[^a-zA-Z0-9]/g, '_')}` : 'axion_user_avatar';
 
 function NavIcon({ name }) {
-  const icons = { LayoutDashboard, Users, Video, Trophy, MessageSquare, ClipboardList, Star, CreditCard, ClipboardCheck, Notebook };
+  const icons = { LayoutDashboard, Users, Video, Trophy, MessageSquare, ClipboardList, Star, CreditCard, ClipboardCheck, Notebook, ShieldCheck };
   const Icon = icons[name] || Circle;
   return <Icon size={18} />;
 }

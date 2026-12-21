@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "client/src/App.jsx": {
-    "mtime": 1797759423.7779775,
-    "seen": 1797759880.8246381,
-    "ast_hash": "aff07151e240f44e1920c800c2a30338",
+    "mtime": 1797845221.1496432,
+    "seen": 1797845378.9460392,
+    "ast_hash": "dfa9f3e18dd9bde73fb633e917be3deb",
     "semantic_hash": ""
   },
   "client/src/api/index.js": {
@@ -60,15 +60,15 @@
     "semantic_hash": ""
   },
   "client/src/components/Layout/Sidebar.jsx": {
-    "mtime": 1797759424.121801,
-    "seen": 1797759880.8246534,
-    "ast_hash": "b61dbc627153e8530448d0438ff6bf40",
+    "mtime": 1797845220.6521325,
+    "seen": 1797845378.946058,
+    "ast_hash": "6872ad43a6e6117aa9bdfdd506e6dcfc",
     "semantic_hash": ""
   },
   "client/src/components/Layout/Topbar.jsx": {
-    "mtime": 1797759424.470474,
-    "seen": 1797759880.824655,
-    "ast_hash": "8cf807a581402f6a15bbbd22ce2039ae",
+    "mtime": 1797845220.9379687,
+    "seen": 1797845378.9460595,
+    "ast_hash": "e489118d19a153dc3094f07f5faf1a7f",
     "semantic_hash": ""
   },
   "client/src/components/Leaderboard/LeaderboardRow.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "client/src/contexts/AppContext.jsx": {
-    "mtime": 1797759423.4293132,
-    "seen": 1797759880.8246996,
-    "ast_hash": "d1cd4715165571ce99f9adeac5c9573c",
+    "mtime": 1797845220.2961612,
+    "seen": 1797845378.9461076,
+    "ast_hash": "6b4570fc699ad28eaa9dac8db331d0d6",
     "semantic_hash": ""
   },
   "client/src/hooks/useSocket.js": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "client/src/pages/DashboardPage.jsx": {
-    "mtime": 1797756579.008385,
-    "seen": 1797757510.945836,
-    "ast_hash": "1c257f5f92717a03bb6b1b5437e2eced",
+    "mtime": 1797845219.9424343,
+    "seen": 1797845378.94612,
+    "ast_hash": "7878b8c01b557e14f621e2e14d8563db",
     "semantic_hash": ""
   },
   "client/src/pages/DetectionPage.jsx": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "client/src/pages/LeaderboardPage.jsx": {
-    "mtime": 1797759469.3684654,
-    "seen": 1797759880.8247135,
-    "ast_hash": "e28530ea994e93948b8492899f59af94",
+    "mtime": 1797845219.5890324,
+    "seen": 1797845378.946124,
+    "ast_hash": "33c8897ef6a38c69ee7e30c4afe36371",
     "semantic_hash": ""
   },
   "client/src/pages/Login.jsx": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "server/prisma/seed.js": {
-    "mtime": 1797756581.571893,
-    "seen": 1797757510.9458463,
-    "ast_hash": "60c45ac0a835df5da4483796e7c41186",
+    "mtime": 1797768316.0484805,
+    "seen": 1797845378.9461432,
+    "ast_hash": "e7865012b0961b5aab971f12721efdc4",
     "semantic_hash": ""
   },
   "server/seed-users.js": {
@@ -672,15 +672,15 @@
     "semantic_hash": ""
   },
   "docs/CHECKPOINT.md": {
-    "mtime": 1797764563.3026066,
-    "seen": 1797764573.5230615,
-    "ast_hash": "8c0140066ae33aef68cf534804232179",
+    "mtime": 1797845336.568703,
+    "seen": 1797845378.9462204,
+    "ast_hash": "533bd5b0efc2bbbc3829461259056af9",
     "semantic_hash": ""
   },
   "docs/MAP.md": {
-    "mtime": 1797764562.8752987,
-    "seen": 1797764573.5230665,
-    "ast_hash": "d774eb93c55c580ffcf90df9e0767f9e",
+    "mtime": 1797845336.274352,
+    "seen": 1797845378.946223,
+    "ast_hash": "3c15dcc8d7b71848b237f449a213ad59",
     "semantic_hash": ""
   },
   "assets/favicon.svg": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "client/src/utils/nepal.js": {
-    "mtime": 1797759363.817325,
-    "seen": 1797759880.8247309,
-    "ast_hash": "a7a92055bcc2051f09549068071ef855",
+    "mtime": 1797845221.368604,
+    "seen": 1797845378.9461327,
+    "ast_hash": "7f7ba81d99366a6c7698b4ec68b338f0",
     "semantic_hash": ""
   },
   "docs/DESIGN.md": {
@@ -747,6 +747,24 @@
     "mtime": 1797764454.0222397,
     "seen": 1797764573.5230155,
     "ast_hash": "0d2c63e3bb3ee1e15067dc8f8b1c1142",
+    "semantic_hash": ""
+  },
+  "client/src/components/ConsentPanel.jsx": {
+    "mtime": 1797845196.5486348,
+    "seen": 1797845378.9460444,
+    "ast_hash": "b271c6f8dba7480a51407b158062709f",
+    "semantic_hash": ""
+  },
+  "client/src/components/MilestonesPanel.jsx": {
+    "mtime": 1797845219.219952,
+    "seen": 1797845378.946067,
+    "ast_hash": "723f76da3d0c86ec9bc82442c87abf0b",
+    "semantic_hash": ""
+  },
+  "client/src/pages/AuditLogPage.jsx": {
+    "mtime": 1797845196.3899057,
+    "seen": 1797845378.946115,
+    "ast_hash": "e15b96894e002a06a72622d5156f97d8",
     "semantic_hash": ""
   },
   "client/package-lock.json": {

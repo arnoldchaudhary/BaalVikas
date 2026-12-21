@@ -50,7 +50,9 @@ export default function DashboardPage({ onNavigate }) {
     const childActivities = activities.filter(a => child && a.title?.toLowerCase().includes(child.name.toLowerCase()));
     const unread = messages.filter(m => m.unread).length;
     const openComplaintsList = complaints.filter(c => c.status === 'open' || c.status === 'pending').length;
-    const childRank = child ? students.filter(s => (s.pts || 0) > (child.pts || 0)).length + 1 : null;
+    const childBadge = child
+      ? ((child.pts || 0) >= 80 ? 'Leader' : (child.pts || 0) >= 40 ? 'Explorer' : 'Seed')
+      : '-';
 
     const todayLog = child ? dailyLogs[child.id]?.[dateStr] || null : null;
     const ACTIVITY_META = [
@@ -141,8 +143,8 @@ export default function DashboardPage({ onNavigate }) {
                     <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>Points</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--gold)' }}>#{childRank || '-'}</div>
-                    <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>Rank</div>
+                    <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--gold)' }}>{childBadge}</div>
+                    <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>Badge</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: 20, fontWeight: 900, color: 'var(--sky)' }}>{child.pct || 0}%</div>

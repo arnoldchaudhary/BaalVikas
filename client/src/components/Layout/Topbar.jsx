@@ -7,6 +7,7 @@ const SUBTITLES = {
   students: 'Student management',
   detection: '',
   fees: 'NPR fees & in-app reminders',
+  audit: 'Admin security & change history',
   leaderboard: 'Montessori progress & badges',
   messages: 'Private in-app hub (no contact sharing)',
   complaints: 'All complaints',
