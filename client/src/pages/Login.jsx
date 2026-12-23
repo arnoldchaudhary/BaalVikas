@@ -43,7 +43,7 @@ export default function Login() {
     setError('');
     setEmail(p.email);
     setPassword('');
-    setSuccess('Email filled — enter your password to sign in.');
+    setSuccess('Enter your password.');
   };
 
   const removeProfile = (email, e) => {
