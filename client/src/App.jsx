@@ -17,6 +17,7 @@ import AuditLogPage from './pages/AuditLogPage';
 import AddFeeModal from './components/Modals/AddFeeModal';
 import RecordPaymentModal from './components/Modals/RecordPaymentModal';
 import SendReminderModal from './components/Modals/SendReminderModal';
+import ChangePasswordModal from './components/Modals/ChangePasswordModal';
 import AwardModal from './components/Modals/AwardModal';
 import ComplaintModal from './components/Modals/ComplaintModal';
 import StudentModal from './components/Modals/StudentModal';
@@ -64,6 +65,7 @@ const MODAL_MAP = {
   addFee: AddFeeModal,
   recordPayment: RecordPaymentModal,
   sendReminder: SendReminderModal,
+  changePassword: ChangePasswordModal,
 };
 
 function Toast({ message }) {

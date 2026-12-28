@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../lib/prisma");
+const { logAudit } = require("../services/auditService");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) throw new Error("JWT_SECRET environment variable is not set");
@@ -62,7 +63,7 @@ async function login(req, res, next) {
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
+    if (!user || !user.passwordHash) {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
@@ -93,4 +94,42 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+async function changePassword(req, res, next) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ error: "New password must be different from your current password." });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      select: { id: true, email: true, role: true, name: true, passwordHash: true },
+    });
+    if (!user || !user.passwordHash) {
+      return res.status(404).json({ error: "Account not found." });
+    }
+
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      return res.status(401).json({ error: "Current password is incorrect." });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+
+    await logAudit({
+      actor: req.user,
+      action: "PASSWORD_CHANGED",
+      targetType: "User",
+      targetId: user.id,
+      summary: `${user.name} (${user.role}) changed their password`,
+    });
+
+    res.json({ message: "Password updated successfully." });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { register, login, changePassword };

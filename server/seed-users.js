@@ -4,8 +4,12 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error('SEED_PASSWORD env var (min 8 chars) is required before running seed-users.js.');
+  }
   const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('password123', salt);
+  const passwordHash = await bcrypt.hash(seedPassword, salt);
 
   // Admin
   await prisma.user.upsert({

@@ -190,8 +190,18 @@ async function recordPayment(id, data, user) {
   return mapFee(updated, studentMap, true);
 }
 
-// Parent pays online — marks full balance as paid (wire live eSewa/Khalti/Fonepay in Phase 4)
+// Parent pays online — blocked in production until live eSewa/Khalti/Fonepay verification is configured
 async function payOnline(id, user) {
+  const mockPaymentsEnabled =
+    process.env.NODE_ENV !== "production" && process.env.ENABLE_MOCK_PAYMENTS === "true";
+  if (!mockPaymentsEnabled) {
+    const err = new Error(
+      "Online payment gateway (eSewa / Khalti / Fonepay) is not configured yet. Please pay via school counter or QR and ask staff to record it."
+    );
+    err.statusCode = 501;
+    throw err;
+  }
+
   const existing = await prisma.fee.findUnique({ where: { id } });
   if (!existing) {
     const err = new Error("Fee record not found");

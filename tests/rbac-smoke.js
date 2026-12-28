@@ -47,4 +47,36 @@ for (const route of ["/api/audit", "/api/consent", "/api/milestones"]) {
   assert.ok(indexRoutes.includes(route), `Missing mounted route ${route}`);
 }
 
-console.log("PASS: RBAC middleware, production demo-token lock, PWA manifest, Prisma models, and mounted routes verified.");
+// 5. Validate seed scripts require SEED_PASSWORD (no hardcoded default password)
+for (const seedRel of ["server/prisma/seed.js", "server/seed-users.js"]) {
+  const src = fs.readFileSync(path.join(root, seedRel), "utf8");
+  assert.ok(!/password123/i.test(src), `${seedRel} must not contain hardcoded password123`);
+  assert.ok(src.includes("SEED_PASSWORD"), `${seedRel} must read SEED_PASSWORD from env`);
+}
+
+// 6. Validate /api/auth/password route is protected with authMiddleware
+const authRoutes = fs.readFileSync(path.join(root, "server/src/routes/auth.js"), "utf8");
+assert.ok(
+  /router\.patch\(\s*["']\/password["'][^)]*authMiddleware/.test(authRoutes),
+  'PATCH /api/auth/password must require authMiddleware'
+);
+
+// 7. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
+process.env.ENABLE_MOCK_PAYMENTS = "true";
+const feeService = require(path.join(root, "server/src/services/feeService.js"));
+
+(async () => {
+  let caught = null;
+  try {
+    await feeService.payOnline("000000000000000000000000", { userId: "u1", role: "PARENT" });
+  } catch (err) {
+    caught = err;
+  }
+  assert.ok(caught, "payOnline MUST throw in production");
+  assert.strictEqual(caught.statusCode, 501, "payOnline MUST return 501 in production");
+
+  console.log("PASS: RBAC, demo-token lock, PWA manifest, Prisma models, routes, SEED_PASSWORD, password route, and payOnline 501 guard verified.");
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
