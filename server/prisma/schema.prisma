@@ -58,16 +58,38 @@ model School {
 }
 
 model User {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  name         String
-  email        String   @unique
-  passwordHash String?
-  role         UserRole
-  schoolId     String?  @db.ObjectId
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  email           String    @unique
+  passwordHash    String?
+  role            UserRole
+  schoolId        String?   @db.ObjectId
+  emailVerified   Boolean   @default(false)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  school       School?  @relation(fields: [schoolId], references: [id])
+  school          School?   @relation(fields: [schoolId], references: [id])
+}
+
+enum AuthCodePurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model AuthCode {
+  id        String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String          @db.ObjectId
+  email     String
+  purpose   AuthCodePurpose
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int             @default(0)
+  usedAt    DateTime?
+  createdAt DateTime        @default(now())
+
+  @@index([email, purpose])
+  @@index([userId, purpose])
 }
 
 model Student {

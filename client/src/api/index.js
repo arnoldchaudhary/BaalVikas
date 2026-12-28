@@ -77,3 +77,19 @@ export async function register(name, email, password, role) {
   if (!res.ok) throw new Error(data.error || 'Registration failed');
   return data;
 }
+
+async function postAuthJSON(endpoint, payload) {
+  const res = await fetch(`${API_BASE}/auth/${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+export const forgotPassword = (email) => postAuthJSON('forgot-password', { email });
+export const resetPassword = (email, code, newPassword) => postAuthJSON('reset-password', { email, code, newPassword });
+export const verifyEmail = (email, code) => postAuthJSON('verify-email', { email, code });
+export const resendVerification = (email) => postAuthJSON('resend-verification', { email });

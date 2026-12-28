@@ -27,15 +27,15 @@ async function main() {
   });
 
   await prisma.user.create({
-    data: { name: "Admin User", email: "admin@axionschool.edu", passwordHash, role: "ADMIN", schoolId: sunrise.id },
+    data: { name: "Admin User", email: "admin@axionschool.edu", passwordHash, role: "ADMIN", schoolId: sunrise.id, emailVerified: true, emailVerifiedAt: new Date() },
   });
 
   const userTeacher = await prisma.user.create({
-    data: { name: "Ms. Anika Roy", email: "anika.roy@axionschool.edu", passwordHash, role: "TEACHER", schoolId: sunrise.id },
+    data: { name: "Ms. Anika Roy", email: "anika.roy@axionschool.edu", passwordHash, role: "TEACHER", schoolId: sunrise.id, emailVerified: true, emailVerifiedAt: new Date() },
   });
 
   const userKim = await prisma.user.create({
-    data: { name: "Mrs. Kim", email: "lena.kim@parent.edu", passwordHash, role: "PARENT", schoolId: sunrise.id },
+    data: { name: "Mrs. Kim", email: "lena.kim@parent.edu", passwordHash, role: "PARENT", schoolId: sunrise.id, emailVerified: true, emailVerifiedAt: new Date() },
   });
 
   await prisma.student.createMany({

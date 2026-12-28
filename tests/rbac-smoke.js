@@ -61,7 +61,30 @@ assert.ok(
   'PATCH /api/auth/password must require authMiddleware'
 );
 
-// 7. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
+// 7. Validate AuthCode model & OTP helpers/routes
+assert.ok(schema.includes("model AuthCode"), "Missing AuthCode model in schema.prisma");
+assert.ok(schema.includes("enum AuthCodePurpose"), "Missing AuthCodePurpose enum in schema.prisma");
+assert.ok(schema.includes("emailVerified"), "Missing emailVerified field on User");
+for (const ep of ["/forgot-password", "/reset-password", "/verify-email", "/resend-verification"]) {
+  assert.ok(authRoutes.includes(`"${ep}"`), `Missing auth route ${ep}`);
+}
+const { _helpers } = require(path.join(root, "server/src/controllers/authController.js"));
+const otp = _helpers.generateOtp();
+assert.ok(/^\d{6}$/.test(otp), "OTP must be 6 digits");
+const h1 = _helpers.hashOtp("Parent@Example.com", "VERIFY_EMAIL", otp);
+const h2 = _helpers.hashOtp("parent@example.com", "VERIFY_EMAIL", otp);
+const h3 = _helpers.hashOtp("parent@example.com", "RESET_PASSWORD", otp);
+assert.strictEqual(h1, h2, "OTP hash must normalize email casing");
+assert.notStrictEqual(h2, h3, "OTP hash must bind purpose to prevent cross-purpose replay");
+assert.strictEqual(_helpers.safeHexEqual(h1, h2), true);
+assert.strictEqual(_helpers.safeHexEqual(h1, h3), false);
+
+const { buildCodeTemplate } = require(path.join(root, "server/src/services/emailService.js"));
+const tpl = buildCodeTemplate({ name: "<script>alert(1)</script>", code: "123456", purpose: "RESET_PASSWORD" });
+assert.ok(!tpl.html.includes("<script>"), "Email template must HTML-escape user names");
+assert.ok(tpl.html.includes("123456"), "Email template must include code");
+
+// 8. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
 process.env.ENABLE_MOCK_PAYMENTS = "true";
 const feeService = require(path.join(root, "server/src/services/feeService.js"));
 
@@ -75,7 +98,7 @@ const feeService = require(path.join(root, "server/src/services/feeService.js"))
   assert.ok(caught, "payOnline MUST throw in production");
   assert.strictEqual(caught.statusCode, 501, "payOnline MUST return 501 in production");
 
-  console.log("PASS: RBAC, demo-token lock, PWA manifest, Prisma models, routes, SEED_PASSWORD, password route, and payOnline 501 guard verified.");
+  console.log("PASS: RBAC, demo-token lock, PWA manifest, Prisma models, routes, SEED_PASSWORD, OTP auth, email escaping, and payOnline 501 guard verified.");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

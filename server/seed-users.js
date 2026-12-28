@@ -14,36 +14,42 @@ async function main() {
   // Admin
   await prisma.user.upsert({
     where: { email: 'admin@axionschool.edu' },
-    update: { passwordHash, role: 'ADMIN', name: 'Admin User' },
+    update: { passwordHash, role: 'ADMIN', name: 'Admin User', emailVerified: true, emailVerifiedAt: new Date() },
     create: {
       email: 'admin@axionschool.edu',
       passwordHash,
       role: 'ADMIN',
-      name: 'Admin User'
+      name: 'Admin User',
+      emailVerified: true,
+      emailVerifiedAt: new Date()
     }
   });
 
   // Teacher
   await prisma.user.upsert({
     where: { email: 'anika.roy@axionschool.edu' },
-    update: { passwordHash, role: 'TEACHER', name: 'Ms. Anika Roy' },
+    update: { passwordHash, role: 'TEACHER', name: 'Ms. Anika Roy', emailVerified: true, emailVerifiedAt: new Date() },
     create: {
       email: 'anika.roy@axionschool.edu',
       passwordHash,
       role: 'TEACHER',
-      name: 'Ms. Anika Roy'
+      name: 'Ms. Anika Roy',
+      emailVerified: true,
+      emailVerifiedAt: new Date()
     }
   });
 
   // Parent
   await prisma.user.upsert({
     where: { email: 'lena.kim@parent.edu' },
-    update: { passwordHash, role: 'PARENT', name: 'Mrs. Lena Kim' },
+    update: { passwordHash, role: 'PARENT', name: 'Mrs. Lena Kim', emailVerified: true, emailVerifiedAt: new Date() },
     create: {
       email: 'lena.kim@parent.edu',
       passwordHash,
       role: 'PARENT',
-      name: 'Mrs. Lena Kim'
+      name: 'Mrs. Lena Kim',
+      emailVerified: true,
+      emailVerifiedAt: new Date()
     }
   });
 
