@@ -17,8 +17,8 @@ const limiter = rateLimit({
 });
 
 app.use(helmet({ contentSecurityPolicy: false })); // Disable CSP so inline scripts and media devices work
-const corsRaw = process.env.CORS_ORIGIN || "*";
-const corsOrigin = corsRaw === "*" ? "*" : corsRaw.split(",");
+const corsRaw = (process.env.CORS_ORIGIN || "*").trim();
+const corsOrigin = corsRaw === "*" ? "*" : corsRaw.split(",").map((s) => s.trim()).filter(Boolean);
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));

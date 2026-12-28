@@ -84,7 +84,13 @@ const tpl = buildCodeTemplate({ name: "<script>alert(1)</script>", code: "123456
 assert.ok(!tpl.html.includes("<script>"), "Email template must HTML-escape user names");
 assert.ok(tpl.html.includes("123456"), "Email template must include code");
 
-// 8. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
+// 8. Validate multi-origin CORS parsing in both app.js and socket.js (for custom domain + vercel.app)
+for (const rel of ["server/src/app.js", "server/src/socket.js"]) {
+  const src = fs.readFileSync(path.join(root, rel), "utf8");
+  assert.ok(src.includes('.split(",")') && src.includes(".trim()"), `${rel} must split and trim comma-separated CORS_ORIGIN`);
+}
+
+// 9. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
 process.env.ENABLE_MOCK_PAYMENTS = "true";
 const feeService = require(path.join(root, "server/src/services/feeService.js"));
 

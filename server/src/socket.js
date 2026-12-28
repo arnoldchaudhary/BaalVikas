@@ -4,8 +4,10 @@ const { verifyToken } = require("./middleware/authMiddleware");
 let io = null;
 
 function setupSocket(server) {
+  const corsRaw = (process.env.CORS_ORIGIN || "*").trim();
+  const corsOrigin = corsRaw === "*" ? "*" : corsRaw.split(",").map((s) => s.trim()).filter(Boolean);
   io = new Server(server, {
-    cors: { origin: process.env.CORS_ORIGIN || "*", methods: ["GET", "POST"] },
+    cors: { origin: corsOrigin, methods: ["GET", "POST"] },
   });
 
   io.use((socket, next) => {
