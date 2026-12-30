@@ -13,7 +13,15 @@ async function listAllBlobs(req, res, next) {
 }
 
 const PARENT_ALLOWED_BLOBS = new Set(["axion_daily_logs", "axion_teacher_tags", "axion_announcements"]);
-const EMPTY_DEFAULT_BLOBS = new Set(["axion_daily_logs", "axion_teacher_tags"]);
+const EMPTY_DEFAULT_BLOBS = new Set([
+  "axion_daily_logs",
+  "axion_teacher_tags",
+  "axion_announcements",
+  "axion_class_list",
+  "axion_teacher_classrooms",
+  "axion_behaviour_entries",
+  "axion_attendance",
+]);
 
 async function getBlobByKey(req, res, next) {
   try {
@@ -60,15 +68,17 @@ async function getBlobByKey(req, res, next) {
 
 async function putBlob(req, res, next) {
   try {
+    const isDailyLogs = req.params.key === "axion_daily_logs";
+    const prevLogs = isDailyLogs ? await getBlob(req.params.key).catch(() => null) : null;
     const result = await upsertBlob(req.params.key, req.body);
     res.json(result);
 
     try {
       const io = getIO();
-      if (io && req.params.key === "axion_daily_logs") {
+      if (io && isDailyLogs) {
         io.emit("daily_logs_updated");
-        // Notify parents about their child's daily log updates
-        notifyParentsAboutDailyLogs(req.body, req.user?.userId).catch(() => {});
+        // Only notify parents whose child's log for today actually changed
+        notifyParentsAboutDailyLogs(req.body, prevLogs, req.user?.userId).catch(() => {});
       }
     } catch (e) {
       console.warn("Socket emit failed:", e.message);
@@ -78,13 +88,20 @@ async function putBlob(req, res, next) {
   }
 }
 
-async function notifyParentsAboutDailyLogs(logsData, actorId) {
+async function notifyParentsAboutDailyLogs(logsData, prevLogsRaw, actorId) {
   if (!logsData || !actorId) return;
-  const today = new Date().toISOString().slice(0, 10);
+  let prevLogs = prevLogsRaw;
+  if (typeof prevLogsRaw === "string") {
+    try { prevLogs = JSON.parse(prevLogsRaw); } catch { prevLogs = {}; }
+  }
+  prevLogs = prevLogs && typeof prevLogs === "object" ? prevLogs : {};
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
   const MOOD_MAP = { happy: '😊 Happy', okay: '😐 Okay', tired: '😴 Tired', sad: '😢 Sad', fussy: '😣 Fussy' };
   for (const [studentId, dates] of Object.entries(logsData)) {
-    const dayLog = dates[today];
+    const dayLog = dates?.[today];
     if (!dayLog) continue;
+    const prevDayLog = prevLogs[studentId]?.[today];
+    if (prevDayLog && JSON.stringify(prevDayLog) === JSON.stringify(dayLog)) continue;
     const student = await prisma.student.findUnique({
       where: { id: studentId },
       select: { fullName: true, parentEmail: true },

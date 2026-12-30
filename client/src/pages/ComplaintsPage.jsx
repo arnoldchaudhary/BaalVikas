@@ -19,6 +19,7 @@ export default function ComplaintsPage() {
     all: complaints.length,
     open: complaints.filter(c => c.status === 'open').length,
     'in-progress': complaints.filter(c => c.status === 'in-progress').length,
+    escalated: complaints.filter(c => c.status === 'escalated').length,
     resolved: complaints.filter(c => c.status === 'resolved').length,
   };
 
@@ -26,6 +27,7 @@ export default function ComplaintsPage() {
     { key: 'all', label: 'All' },
     { key: 'open', label: 'Open' },
     { key: 'in-progress', label: 'In Progress' },
+    { key: 'escalated', label: 'Escalated' },
     { key: 'resolved', label: 'Resolved' },
   ];
 

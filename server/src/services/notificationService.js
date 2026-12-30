@@ -1,6 +1,9 @@
 const prisma = require("../lib/prisma");
 const { getIO } = require("../socket");
 
+const DEMO_AUTH_ENABLED =
+  process.env.NODE_ENV !== "production" && process.env.ENABLE_DEMO_AUTH === "true";
+
 const DEMO_EMAIL_TO_ID = {
   'admin@axion.edu': '000000000000000000000000',
   'anika@axion.edu': '000000000000000000000001',
@@ -130,7 +133,10 @@ async function notifyParent(studentId, message, senderId) {
       return { sent: true, threadId: existing.id, parentName: parentUser.name };
     }
     const newThread = await prisma.messageThread.create({
-      data: { participantIds: [senderId, parentUser.id], preview: message, timeLabel, chats: { create: { senderId, text: message, timeLabel } } },
+      data: { participantIds: [senderId, parentUser.id], preview: message, timeLabel },
+    });
+    await prisma.messageChat.create({
+      data: { threadId: newThread.id, senderId, text: message, timeLabel },
     });
     return { sent: true, threadId: newThread.id, parentName: parentUser.name };
   } catch (err) {
@@ -199,9 +205,9 @@ async function notifyAdmins(title, body, type, link) {
       await createNotification({ userId: admin.id, role: "ADMIN", title, body, type, link, extraUserIds: extra });
       seen.add(admin.id);
     }
-    // Fallback for demo admin token
+    // Fallback for demo admin token (local dev only)
     const demoAdminId = '000000000000000000000000';
-    if (!seen.has(demoAdminId)) {
+    if (DEMO_AUTH_ENABLED && !seen.has(demoAdminId)) {
       const extra = [getEmailBasedId('admin@axion.edu')].filter(Boolean);
       await createNotification({ userId: demoAdminId, role: "ADMIN", title, body, type, link, extraUserIds: extra });
     }
@@ -223,9 +229,9 @@ async function notifyTeachers(title, body, type, link) {
       await createNotification({ userId: t.id, role: "TEACHER", title, body, type, link, extraUserIds: extra });
       seen.add(t.id);
     }
-    // Fallback for demo teacher token
+    // Fallback for demo teacher token (local dev only)
     const demoTeacherId = '000000000000000000000001';
-    if (!seen.has(demoTeacherId)) {
+    if (DEMO_AUTH_ENABLED && !seen.has(demoTeacherId)) {
       const extra = [getEmailBasedId('anika@axion.edu')].filter(Boolean);
       await createNotification({ userId: demoTeacherId, role: "TEACHER", title, body, type, link, extraUserIds: extra });
     }
@@ -247,9 +253,9 @@ async function notifyAllParents(title, body, type, link) {
       await createNotification({ userId: p.id, role: "PARENT", title, body, type, link, extraUserIds: extra });
       seen.add(p.id);
     }
-    // Fallback for demo parent token
+    // Fallback for demo parent token (local dev only)
     const demoParentId = '000000000000000000000002';
-    if (!seen.has(demoParentId)) {
+    if (DEMO_AUTH_ENABLED && !seen.has(demoParentId)) {
       const extra = [getEmailBasedId('lena@axion.edu')].filter(Boolean);
       await createNotification({ userId: demoParentId, role: "PARENT", title, body, type, link, extraUserIds: extra });
     }

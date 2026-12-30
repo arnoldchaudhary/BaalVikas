@@ -213,6 +213,7 @@ model Fee {
   status          FeeStatus         @default(PENDING)
   paymentMethod   FeePaymentMethod?
   paidBy          String?
+  payments        Json?
   dueDate         DateTime?
   paidAt          DateTime?
   createdAt       DateTime          @default(now())

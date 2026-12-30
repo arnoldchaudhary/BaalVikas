@@ -43,7 +43,7 @@ export default function DetectionPage() {
     }
     if (currentRole === 'parent') {
       const child = students.find(s => s.parentEmail && s.parentEmail.toLowerCase() === (user?.email || '').toLowerCase());
-      return child ? child.class === className : classrooms.length <= 1;
+      return Boolean(child && child.class === className);
     }
     return false;
   };

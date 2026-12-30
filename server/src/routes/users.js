@@ -1,5 +1,11 @@
 const express = require("express");
+const { z } = require("zod");
 const prisma = require("../lib/prisma");
+const { validate } = require("../middleware/validate");
+
+const idParamSchema = z.object({
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, "id must be a valid MongoDB ObjectId"),
+});
 
 const router = express.Router();
 
@@ -23,7 +29,7 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", validate(idParamSchema, "params"), async (req, res, next) => {
   try {
     if (req.user.role !== "ADMIN") {
       return res.status(403).json({ error: "Only admins can delete users" });

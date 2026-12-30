@@ -24,23 +24,10 @@ function setupSocket(server) {
   });
 
   io.on("connection", (socket) => {
-    // Only join the authenticated user's own room (prevents room eavesdropping)
+    // Only join the authenticated user's own room (prevents room eavesdropping).
+    // Messages are emitted server-side after persistence in messageController.
     socket.join(socket.userId);
     console.log("Socket connected:", socket.id, "user:", socket.userId);
-
-    socket.on("send_message", (data = {}) => {
-      const { recipientIds, threadId, message } = data;
-      const ids = Array.isArray(recipientIds) ? recipientIds : recipientIds ? [recipientIds] : [];
-      for (const id of ids) {
-        if (id && id !== socket.userId) {
-          io.to(id).emit("new_message", {
-            threadId,
-            message,
-            from: socket.userId,
-          });
-        }
-      }
-    });
 
     socket.on("disconnect", () => {
       console.log("Socket disconnected:", socket.id);

@@ -1,5 +1,10 @@
 const prisma = require("../lib/prisma");
 const { createNotification } = require("./notificationService");
+const { getIO } = require("../socket");
+
+function todayInNepal() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+}
 
 function mapStatus(status) {
   return status.toLowerCase();
@@ -43,6 +48,7 @@ function mapFee(fee, studentMap = {}, includeParentContact = true) {
     status: mapStatus(fee.status),
     paymentMethod: fee.paymentMethod ? fee.paymentMethod.toLowerCase().replace(/_/g, "-") : null,
     paidBy: fee.paidBy || null,
+    payments: Array.isArray(fee.payments) ? fee.payments : [],
     dueDate: fee.dueDate ? fee.dueDate.toISOString().split("T")[0] : null,
     paidAt: fee.paidAt ? fee.paidAt.toISOString() : null,
     createdAt: fee.createdAt.toISOString(),
@@ -51,8 +57,11 @@ function mapFee(fee, studentMap = {}, includeParentContact = true) {
 
 function computeStatus(amount, amountPaid, dueDate) {
   if (amountPaid >= amount) return "PAID";
+  if (dueDate) {
+    const dueIso = dueDate instanceof Date ? dueDate.toISOString().slice(0, 10) : String(dueDate).slice(0, 10);
+    if (dueIso < todayInNepal()) return "OVERDUE";
+  }
   if (amountPaid > 0) return "PARTIAL";
-  if (dueDate && new Date(dueDate) < new Date()) return "OVERDUE";
   return "PENDING";
 }
 
@@ -118,7 +127,12 @@ async function createFee(data, user) {
     throw err;
   }
 
-  const dueDate = data.dueDate ? new Date(data.dueDate) : null;
+  const dueDate = data.dueDate ? new Date(`${data.dueDate}T00:00:00.000Z`) : null;
+  if (dueDate && Number.isNaN(dueDate.getTime())) {
+    const err = new Error("Invalid dueDate format. Use YYYY-MM-DD.");
+    err.statusCode = 400;
+    throw err;
+  }
   const status = computeStatus(data.amount, 0, dueDate);
 
   const fee = await prisma.fee.create({
@@ -171,9 +185,32 @@ async function recordPayment(id, data, user) {
     throw err;
   }
 
-  const newAmountPaid = (existing.amountPaid || 0) + data.amountPaid;
+  if (existing.status === "PAID" || (existing.amountPaid || 0) >= existing.amount) {
+    const err = new Error("This fee is already fully paid.");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const remaining = Math.max(0, existing.amount - (existing.amountPaid || 0));
+  if (data.amountPaid > remaining + 0.001) {
+    const err = new Error(`Payment exceeds remaining balance of ${formatNPR(remaining)}.`);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const newAmountPaid = Math.min(existing.amount, Math.round(((existing.amountPaid || 0) + data.amountPaid) * 100) / 100);
   const status = computeStatus(existing.amount, newAmountPaid, existing.dueDate);
   const paidAt = status === "PAID" ? new Date() : existing.paidAt;
+  const method = data.paymentMethod || "CASH";
+  const by = user.name || user.email || "Staff";
+  const prevPayments = Array.isArray(existing.payments) ? existing.payments : [];
+  const paymentEntry = {
+    amount: data.amountPaid,
+    method: method.toLowerCase().replace(/_/g, "-"),
+    note: data.note || `${method.replace(/_/g, " ")} payment`,
+    by,
+    date: new Date().toISOString(),
+  };
 
   const updated = await prisma.fee.update({
     where: { id },
@@ -181,12 +218,32 @@ async function recordPayment(id, data, user) {
       amountPaid: newAmountPaid,
       status,
       paidAt,
-      paymentMethod: data.paymentMethod || "CASH",
-      paidBy: user.name || user.email,
+      paymentMethod: method,
+      paidBy: by,
+      payments: [...prevPayments, paymentEntry],
     },
   });
 
   const studentMap = await attachStudents([updated]);
+  const student = studentMap[updated.studentId];
+  if (student?.parentEmail) {
+    const parentUser = await prisma.user.findUnique({
+      where: { email: student.parentEmail.toLowerCase() },
+      select: { id: true },
+    }).catch(() => null);
+    if (parentUser) {
+      await createNotification({
+        userId: parentUser.id,
+        role: "PARENT",
+        title: `Payment Received: ${updated.title}`,
+        body: `${formatNPR(data.amountPaid)} recorded for ${student.fullName}${status === "PAID" ? " (Paid in full)" : ` · Balance ${formatNPR(updated.amount - newAmountPaid)}`}`,
+        type: "fee",
+        link: "fees",
+      });
+    }
+  }
+  const io = getIO();
+  if (io) io.emit("fees_updated", { id: updated.id });
   return mapFee(updated, studentMap, true);
 }
 

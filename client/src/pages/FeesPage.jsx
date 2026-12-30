@@ -78,9 +78,9 @@ export default function FeesPage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {tabs.map(t => (
-            <div key={t.key} className={`complaint-filter-chip${filter === t.key ? ' active' : ''}`} onClick={() => setFilter(t.key)}>
-              {counts[t.key] > 0 ? `${t.label} (${counts[t.key]})` : t.label}
+          {tabs.map(tab => (
+            <div key={tab.key} className={`complaint-filter-chip${filter === tab.key ? ' active' : ''}`} onClick={() => setFilter(tab.key)}>
+              {counts[tab.key] > 0 ? `${tab.label} (${counts[tab.key]})` : tab.label}
             </div>
           ))}
         </div>
@@ -150,11 +150,12 @@ export default function FeesPage() {
                   <div style={{ marginTop: 8, padding: 10, background: 'var(--surface2)', borderRadius: 8 }}>
                     <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text3)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: .6 }}>Payment History</div>
                     {f.payments.map((p, pi) => (
-                      <div key={pi} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 12, fontWeight: 600, color: 'var(--text2)', borderTop: pi > 0 ? '1px solid var(--border)' : 'none', marginTop: pi > 0 ? 4 : 0, paddingTop: pi > 0 ? 6 : 0 }}>
+                      <div key={pi} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 12, fontWeight: 600, color: 'var(--text2)', borderTop: pi > 0 ? '1px solid var(--border)' : 'none', marginTop: pi > 0 ? 4 : 0, paddingTop: pi > 0 ? 6 : 0, flexWrap: 'wrap' }}>
                         <Banknote size={14} style={{ color: '#15803d', flexShrink: 0 }} />
                         <span style={{ fontWeight: 800, color: '#15803d' }}>{formatNPR(p.amount)}</span>
-                        <span style={{ flex: 1 }}>{p.note}</span>
-                        <span style={{ color: 'var(--text3)', fontSize: 10 }}>{new Date(p.date).toLocaleDateString()} by {p.by}</span>
+                        {p.method && <span style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', padding: '1px 6px', borderRadius: 6, background: 'var(--primary-pale)', color: 'var(--primary)' }}>{p.method.replace(/-/g, ' ')}</span>}
+                        <span style={{ flex: 1, minWidth: 100 }}>{p.note}</span>
+                        <span style={{ color: 'var(--text3)', fontSize: 11 }}>{formatDualDate(p.date, lang)} by {p.by}</span>
                       </div>
                     ))}
                   </div>
@@ -162,7 +163,7 @@ export default function FeesPage() {
                 <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
                   {isStaff && f.status !== 'paid' && <button className="btn btn-sm" style={{ background: '#f0fdf4', color: '#15803d', border: '1.5px solid #16a34a', fontWeight: 800, padding: '8px 14px', borderRadius: 8, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => openModal('recordPayment', f)}><Banknote size={14} /> {t('recordPayment', lang)}</button>}
                   {isStaff && f.status !== 'paid' && <button className="btn btn-sm" style={{ background: '#fffbeb', color: '#92600A', border: '1.5px solid #F4A929', fontWeight: 800, padding: '8px 14px', borderRadius: 8, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => openModal('sendReminder', f)}><AlertTriangle size={14} /> {t('remindParent', lang)}</button>}
-                  {isAdmin && <button className="btn btn-sm" style={{ background: '#fff1f2', color: '#be123c', border: '1.5px solid #e11d48', fontWeight: 800, padding: '8px 14px', borderRadius: 8, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => deleteFeeRecord(f.id)}><Clock size={14} /> {t('delete', lang)}</button>}
+                  {isAdmin && <button className="btn btn-sm" style={{ background: '#fff1f2', color: '#be123c', border: '1.5px solid #e11d48', fontWeight: 800, padding: '8px 14px', borderRadius: 8, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => { if (window.confirm(`Delete fee "${f.title}" permanently?`)) deleteFeeRecord(f.id); }}><Clock size={14} /> {t('delete', lang)}</button>}
                 </div>
               </div>
             </div>

@@ -21,6 +21,13 @@ export default function TeacherTagModal({ open, onClose, data }) {
   const [searchQ, setSearchQ] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
 
+  const selected = visibleStudents.find(s => s.id === selectedStudent);
+  const filtered = useMemo(() => {
+    if (!searchQ) return visibleStudents;
+    const q = searchQ.toLowerCase();
+    return visibleStudents.filter(s => s.name.toLowerCase().includes(q) || (s.class || '').toLowerCase().includes(q));
+  }, [searchQ, visibleStudents]);
+
   if (!open) return null;
 
   const currentTags = teacherTags[selectedStudent] || [];
@@ -38,13 +45,6 @@ export default function TeacherTagModal({ open, onClose, data }) {
     handleAddTag(customTag.trim());
     setCustomTag('');
   };
-
-  const selected = visibleStudents.find(s => s.id === selectedStudent);
-  const filtered = useMemo(() => {
-    if (!searchQ) return visibleStudents;
-    const q = searchQ.toLowerCase();
-    return visibleStudents.filter(s => s.name.toLowerCase().includes(q) || (s.class || '').toLowerCase().includes(q));
-  }, [searchQ, visibleStudents]);
 
   const pickerHeight = Math.min(filtered.length, 6) * 40 + 8;
 

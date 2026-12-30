@@ -265,9 +265,9 @@ export function AppProvider({ children }) {
         return merged;
       });
 
-      if (data.complaints && data.complaints.length > 0) setComplaints(data.complaints);
-      if (data.students && data.students.length > 0) setStudents(data.students);
-      if (data.activities && data.activities.length > 0) setActivities(data.activities);
+      if (Array.isArray(data.complaints)) setComplaints(data.complaints);
+      if (Array.isArray(data.students)) setStudents(data.students);
+      if (Array.isArray(data.activities)) setActivities(data.activities);
       if (data.attendance && data.attendance.records && Object.keys(data.attendance.records).length > 0) {
         const backend = data.attendance.records;
         const dateKey = data.attendance.date || new Date().toISOString().slice(0, 10);
@@ -305,10 +305,10 @@ export function AppProvider({ children }) {
 
   // Auto-refresh when tab becomes visible
   useEffect(() => {
-    const onVis = () => { if (document.visibilityState === 'visible') refreshData(); };
+    const onVis = () => { if (isLoggedIn && document.visibilityState === 'visible') refreshData(); };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [refreshData]);
+  }, [isLoggedIn, refreshData]);
 
   // Save a profile to the multi-account list (deduplicate by email)
   const addSavedProfile = useCallback((email, role, userData) => {
@@ -343,11 +343,25 @@ export function AppProvider({ children }) {
 
   const doLogout = useCallback(() => {
     localStorage.removeItem('axion_token');
+    localStorage.removeItem('axion_profile');
     setIsLoggedIn(false);
     setUser(null);
     setCurrentMsgId(null);
     setCurrentPage('dashboard');
     setAllEligibleUsers([]);
+    setStudents([]);
+    setComplaints([]);
+    setMessages([]);
+    setActivities([]);
+    setFees([]);
+    setDailyLogs({});
+    setTeacherTags({});
+    setAttendanceData({});
+    setEscalatedIds(new Set());
+    setReadNotifIds(new Set());
+    setDeletedConversationIds(new Set());
+    setNotifCount(0);
+    setSelectedChildId(null);
   }, [setAllEligibleUsers]);
 
   // Navigation
@@ -962,8 +976,10 @@ export function AppProvider({ children }) {
       if (res?.item) setFees(prev => [res.item, ...prev]);
       closeModal();
       showToast('✓ Fee record added (parent notified)');
+      return res;
     } catch (e) {
       showToast(e.message || 'Could not add fee');
+      throw e;
     }
   }, [closeModal, showToast]);
 
@@ -977,22 +993,26 @@ export function AppProvider({ children }) {
       if (res?.item) setFees(prev => prev.map(f => f.id === feeId ? res.item : f));
       closeModal();
       showToast('✓ Payment recorded');
+      return res;
     } catch (e) {
       showToast(e.message || 'Could not record payment');
+      throw e;
     }
   }, [closeModal, showToast]);
 
   const submitSendReminder = useCallback(async (feeId, message) => {
     try {
-      await requestJSON(`${API_BASE}/fees/${feeId}/remind`, {
+      const res = await requestJSON(`${API_BASE}/fees/${feeId}/remind`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: message || undefined }),
       });
       closeModal();
-      showToast('✓ In-app fee reminder sent');
+      showToast(res?.inAppDelivered ? '✓ In-app fee reminder sent' : 'Parent has no app account yet — reminder not delivered');
+      return res;
     } catch (e) {
       showToast(e.message || 'Could not send reminder');
+      throw e;
     }
   }, [closeModal, showToast]);
 

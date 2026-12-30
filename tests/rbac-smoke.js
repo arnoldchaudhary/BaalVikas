@@ -90,7 +90,29 @@ for (const rel of ["server/src/app.js", "server/src/socket.js"]) {
   assert.ok(src.includes('.split(",")') && src.includes(".trim()"), `${rel} must split and trim comma-separated CORS_ORIGIN`);
 }
 
-// 9. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
+// 9. Validate audit bug-fix regressions (fees overpayment/payments, IDOR, notifyParent, socket relay, blobs)
+const feeSvcSrc = fs.readFileSync(path.join(root, "server/src/services/feeService.js"), "utf8");
+assert.ok(feeSvcSrc.includes("Payment exceeds remaining balance"), "feeService must block overpayment");
+assert.ok(feeSvcSrc.includes("payments: Array.isArray(fee.payments)"), "feeService must expose payment history");
+
+const complaintSvcSrc = fs.readFileSync(path.join(root, "server/src/services/complaintService.js"), "utf8");
+assert.ok(complaintSvcSrc.includes("found.filedByUserId !== user.userId"), "escalateComplaint must check owner");
+
+const notifSvcSrc = fs.readFileSync(path.join(root, "server/src/services/notificationService.js"), "utf8");
+assert.ok(!notifSvcSrc.includes("chats: { create"), "notifyParent must not use invalid nested chats relation");
+
+const socketSrc = fs.readFileSync(path.join(root, "server/src/socket.js"), "utf8");
+assert.ok(!socketSrc.includes('socket.on("send_message"'), "socket.js must not blindly relay unverified send_message");
+
+const blobCtrlSrc = fs.readFileSync(path.join(root, "server/src/controllers/dataBlobController.js"), "utf8");
+for (const key of ["axion_announcements", "axion_class_list", "axion_teacher_classrooms", "axion_behaviour_entries", "axion_attendance"]) {
+  assert.ok(blobCtrlSrc.includes(`"${key}"`), `dataBlobController missing empty-default key ${key}`);
+}
+
+const feesRouteSrc = fs.readFileSync(path.join(root, "server/src/routes/fees.js"), "utf8");
+assert.ok(feesRouteSrc.includes("studentParamSchema"), "fees route must validate :studentId ObjectId");
+
+// 10. Validate payOnline fails closed with 501 in production even when ENABLE_MOCK_PAYMENTS=true
 process.env.ENABLE_MOCK_PAYMENTS = "true";
 const feeService = require(path.join(root, "server/src/services/feeService.js"));
 

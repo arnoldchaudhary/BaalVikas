@@ -45,23 +45,9 @@ export default function MyChildPage() {
     myChild = students.find(s => s.parentEmail && s.parentEmail.toLowerCase() === email.toLowerCase());
   }
 
-  if (!myChild) {
-    return (
-      <div className="empty-state">
-        <div className="empty-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <p>No child profile linked to your account. Contact the school to link your child.</p>
-      </div>
-    );
-  }
-
   const isTeacher = currentRole === 'teacher' || currentRole === 'admin';
-
   const todayStr = new Date().toISOString().slice(0, 10);
-  const rec = attendanceData[todayStr] || {};
-  const todayStatus = rec[myChild.id];
-  const dailyLog = dailyLogs[myChild.id]?.[todayStr] || null;
+  const dailyLog = myChild ? (dailyLogs[myChild.id]?.[todayStr] || null) : null;
 
   const [showLogForm, setShowLogForm] = useState(false);
   const [logForm, setLogForm] = useState({
@@ -73,6 +59,7 @@ export default function MyChildPage() {
     mood: '', learning: '', social: '', health: '',
     overallRating: 0, note: '',
   });
+  const [viewDate, setViewDate] = useState(todayStr);
 
   useEffect(() => {
     setLogForm({
@@ -102,16 +89,7 @@ export default function MyChildPage() {
     });
   }, [dailyLog]);
 
-  // Date navigation for viewing past daily logs
-  const [viewDate, setViewDate] = useState(todayStr);
-  const viewDailyLog = dailyLogs[myChild.id]?.[viewDate] || null;
-  const isViewingToday = viewDate === todayStr;
-
-  const childActivities = activities.filter(a =>
-    a.title?.toLowerCase().includes(myChild.name.toLowerCase())
-  );
-
-  const realPct = myChild.pct || Math.min(100, Math.round((myChild.pts || 0) / 85 * 100));
+  const childId = myChild?.id || null;
 
   const weekData = useMemo(() => {
     const dates = [];
@@ -124,27 +102,54 @@ export default function MyChildPage() {
       d3.setDate(sun.getDate() + i);
       dates.push(d3.toISOString().slice(0, 10));
     }
-    const present = dates.filter(d => (attendanceData[d] || {})[myChild.id] === 'present').length;
-    const late = dates.filter(d => (attendanceData[d] || {})[myChild.id] === 'late').length;
-    const absent = dates.filter(d => (attendanceData[d] || {})[myChild.id] === 'absent').length;
-    const leave = dates.filter(d => (attendanceData[d] || {})[myChild.id] === 'leave').length;
-    const marked = dates.filter(d => (attendanceData[d] || {})[myChild.id] !== null).length;
-    const rate = marked > 0 ? Math.round(present / marked * 100) : 0;
-    const statuses = dates.map(d => (attendanceData[d] || {})[myChild.id] || null);
+    if (!childId) {
+      return { dates, present: 0, late: 0, absent: 0, leave: 0, rate: 0, statuses: dates.map(() => null), dayLabels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] };
+    }
+    const present = dates.filter(d => (attendanceData[d] || {})[childId] === 'present').length;
+    const late = dates.filter(d => (attendanceData[d] || {})[childId] === 'late').length;
+    const absent = dates.filter(d => (attendanceData[d] || {})[childId] === 'absent').length;
+    const leave = dates.filter(d => (attendanceData[d] || {})[childId] === 'leave').length;
+    const marked = dates.filter(d => Boolean((attendanceData[d] || {})[childId])).length;
+    const rate = marked > 0 ? Math.round((present + late) / marked * 100) : 0;
+    const statuses = dates.map(d => (attendanceData[d] || {})[childId] || null);
     return { dates, present, late, absent, leave, rate, statuses, dayLabels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] };
-  }, [myChild.id, attendanceData]);
+  }, [childId, attendanceData]);
 
   const childAttendanceSummary = useMemo(() => {
     let present = 0, late = 0, absent = 0, leave = 0;
-    Object.keys(attendanceData).forEach(ds => {
-      const st = (attendanceData[ds] || {})[myChild.id];
-      if (st === 'present') present++;
-      else if (st === 'late') late++;
-      else if (st === 'absent') absent++;
-      else if (st === 'leave') leave++;
-    });
+    if (childId) {
+      Object.keys(attendanceData).forEach(ds => {
+        const st = (attendanceData[ds] || {})[childId];
+        if (st === 'present') present++;
+        else if (st === 'late') late++;
+        else if (st === 'absent') absent++;
+        else if (st === 'leave') leave++;
+      });
+    }
     return { present, late, absent, leave, total: present + late + absent + leave };
-  }, [myChild.id, attendanceData]);
+  }, [childId, attendanceData]);
+
+  if (!myChild) {
+    return (
+      <div className="empty-state">
+        <div className="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <p>No child profile linked to your account. Contact the school to link your child.</p>
+      </div>
+    );
+  }
+
+  const rec = attendanceData[todayStr] || {};
+  const todayStatus = rec[myChild.id];
+  const viewDailyLog = dailyLogs[myChild.id]?.[viewDate] || null;
+  const isViewingToday = viewDate === todayStr;
+
+  const childActivities = activities.filter(a =>
+    a.studentId === myChild.id || a.title?.toLowerCase().includes(myChild.name.toLowerCase())
+  );
+
+  const realPct = myChild.pct || Math.min(100, Math.round((myChild.pts || 0) / 85 * 100));
 
   const tags = teacherTags[myChild.id] || [];
   const posCount = childActivities.filter(a => a.title?.toLowerCase().includes('awarded') || a.title?.toLowerCase().includes('positive')).length;

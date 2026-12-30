@@ -79,8 +79,11 @@ export default function NotificationPanel({ open, onClose, onNavigate }) {
 
   const deleteOneNotif = async (notifId, e) => {
     e.stopPropagation();
+    const target = notifications.find(n => n.id === notifId);
     setNotifications(prev => prev.filter(n => n.id !== notifId));
+    if (target && !target.read) setUnread(prev => Math.max(0, prev - 1));
     await requestJSON(`${API_BASE}/notifications/${notifId}`, { method: 'DELETE' }).catch(() => {});
+    refreshNotifCount();
   };
 
   const timeAgo = (dateStr) => {

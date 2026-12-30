@@ -3,7 +3,7 @@ import { useApp } from '../contexts/AppContext';
 import { Search, Users, MessageSquare, ClipboardList, X } from 'lucide-react';
 
 export default function GlobalSearch({ open, onClose }) {
-  const { students, messages, complaints, navTo } = useApp();
+  const { students, messages, complaints, navTo, setCurrentStudentFilter, openModal } = useApp();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ students: [], messages: [], complaints: [] });
   const inputRef = useRef(null);
@@ -21,9 +21,15 @@ export default function GlobalSearch({ open, onClose }) {
   }, [query, students, messages, complaints]);
 
   const handleSelect = (type, id) => {
-    if (type === 'students') { onClose(); return; }
-    if (type === 'messages') { navTo('messages'); onClose(); return; }
-    if (type === 'complaints') { navTo('complaints'); onClose(); return; }
+    if (type === 'students') {
+      setCurrentStudentFilter(id);
+      openModal('studentDetail');
+      setQuery('');
+      onClose();
+      return;
+    }
+    if (type === 'messages') { navTo('messages'); setQuery(''); onClose(); return; }
+    if (type === 'complaints') { navTo('complaints'); setQuery(''); onClose(); return; }
   };
 
   const sections = [

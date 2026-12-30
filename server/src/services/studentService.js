@@ -100,15 +100,16 @@ async function createStudent(data) {
   // Auto-create parent user account if parentEmail provided and no user exists
   let parentPassword = null;
   if (data.parentEmail) {
-    const existingParent = await prisma.user.findUnique({ where: { email: data.parentEmail } });
+    const normalizedEmail = data.parentEmail.trim().toLowerCase();
+    const existingParent = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (!existingParent) {
       parentPassword = crypto.randomBytes(4).toString("hex"); // 8-char random password
       const salt = await bcrypt.genSalt(10);
       const passwordHash = await bcrypt.hash(parentPassword, salt);
       await prisma.user.create({
         data: {
-          name: data.parentName || data.parentEmail.split("@")[0],
-          email: data.parentEmail,
+          name: data.parentName || normalizedEmail.split("@")[0],
+          email: normalizedEmail,
           passwordHash,
           role: "PARENT",
         },

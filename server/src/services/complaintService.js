@@ -186,6 +186,12 @@ async function escalateComplaint(id, user) {
     throw err;
   }
 
+  if (found.filedByUserId !== user.userId) {
+    const err = new Error("Forbidden. You can only escalate your own complaints.");
+    err.statusCode = 403;
+    throw err;
+  }
+
   const updated = await prisma.complaint.update({
     where: { id },
     data: {

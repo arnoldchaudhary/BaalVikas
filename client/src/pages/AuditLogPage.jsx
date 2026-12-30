@@ -13,6 +13,9 @@ const ACTION_TAG = {
   COMPLAINT_ESCALATED: 'tag-orange',
   CONSENT_UPDATED: 'tag-blue',
   MILESTONE_UPDATED: 'tag-gold',
+  PASSWORD_CHANGED: 'tag-blue',
+  PASSWORD_RESET: 'tag-orange',
+  EMAIL_VERIFIED: 'tag-green',
 };
 
 export default function AuditLogPage() {

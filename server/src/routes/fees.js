@@ -12,6 +12,7 @@ const {
 const { validate } = require("../middleware/validate");
 const {
   feeParamSchema,
+  studentParamSchema,
   createFeeSchema,
   recordPaymentSchema,
   sendReminderSchema,
@@ -26,7 +27,7 @@ router.get("/", listFees);
 router.get("/summary", feeSummary);
 
 // GET /api/fees/student/:studentId — fees for a specific student
-router.get("/student/:studentId", listFeesByStudent);
+router.get("/student/:studentId", validate(studentParamSchema, "params"), listFeesByStudent);
 
 // POST /api/fees — create a new fee record (admin/teacher only)
 router.post("/", validate(createFeeSchema, "body"), createNewFee);

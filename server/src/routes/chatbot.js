@@ -89,6 +89,9 @@ router.post("/", async (req, res, next) => {
 
     let student = null;
     if (studentId) {
+      if (typeof studentId !== "string" || !/^[0-9a-fA-F]{24}$/.test(studentId)) {
+        return res.status(400).json({ error: "Invalid studentId." });
+      }
       student = await prisma.student.findUnique({ where: { id: studentId } });
       if (
         student &&

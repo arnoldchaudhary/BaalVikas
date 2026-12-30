@@ -14,6 +14,7 @@ async function getAttendanceByDate(dateStr, user) {
   // Parents can only see their own child's attendance
   if (user.role === "PARENT") {
     const parentEmail = user.email;
+    if (!parentEmail) return {};
     const linkedStudents = await prisma.student.findMany({
       where: { parentEmail: { equals: parentEmail, mode: "insensitive" } },
       select: { id: true },
@@ -95,37 +96,57 @@ async function saveAttendance(data, user) {
   }
 
   const { date, records } = data;
-  if (!date || !records || typeof records !== "object") {
-    const err = new Error("date and records are required.");
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !records || typeof records !== "object") {
+    const err = new Error("Valid date (YYYY-MM-DD) and records object are required.");
     err.statusCode = 400;
     throw err;
   }
 
-  const studentIds = Object.keys(records);
-  if (studentIds.length === 0) return { saved: 0 };
+  const ALLOWED_STATUSES = new Set(["present", "absent", "late", "leave"]);
+  const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+  const studentIds = Object.keys(records).filter((id) => OBJECT_ID_RE.test(id));
+  if (studentIds.length === 0) return { saved: 0, date };
 
-  // Upsert each record
-  const ops = studentIds.map((studentId) =>
-    prisma.attendanceRecord.upsert({
-      where: { studentId_date: { studentId, date } },
-      update: {
-        status: records[studentId],
-        markedBy: user.userId,
-        updatedAt: new Date(),
-      },
-      create: {
-        studentId,
-        date,
-        status: records[studentId],
-        markedBy: user.userId,
-      },
-    })
-  );
+  // Delete records explicitly cleared (null/empty), upsert valid status enum entries
+  const ops = [];
+  const absentIds = [];
+  for (const studentId of studentIds) {
+    const status = records[studentId];
+    if (status === null || status === undefined || status === "") {
+      ops.push(
+        prisma.attendanceRecord.deleteMany({
+          where: { studentId, date },
+        })
+      );
+      continue;
+    }
+    if (!ALLOWED_STATUSES.has(status)) {
+      const err = new Error(`Invalid attendance status: ${status}`);
+      err.statusCode = 400;
+      throw err;
+    }
+    ops.push(
+      prisma.attendanceRecord.upsert({
+        where: { studentId_date: { studentId, date } },
+        update: {
+          status,
+          markedBy: user.userId,
+          updatedAt: new Date(),
+        },
+        create: {
+          studentId,
+          date,
+          status,
+          markedBy: user.userId,
+        },
+      })
+    );
+    if (status === "absent") absentIds.push(studentId);
+  }
 
   await Promise.all(ops);
 
   // Auto-notify parents of absent students
-  const absentIds = studentIds.filter((id) => records[id] === "absent");
   for (const studentId of absentIds) {
     const student = await prisma.student.findUnique({
       where: { id: studentId },
@@ -153,6 +174,11 @@ async function getMonthlyReport(month, user) {
   }
 
   // month = 'YYYY-MM'
+  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    const err = new Error("Valid month (YYYY-MM) is required.");
+    err.statusCode = 400;
+    throw err;
+  }
   const fromDate = `${month}-01`;
   const year = parseInt(month.split("-")[0]);
   const mon = parseInt(month.split("-")[1]);
@@ -210,9 +236,15 @@ async function getMonthlyReport(month, user) {
  * Returns data for Sunday through Friday (6 days).
  */
 async function getWeeklyReport(weekStart, user) {
-  const start = new Date(weekStart + "T00:00:00");
+  if (!weekStart || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+    const err = new Error("Valid weekStart (YYYY-MM-DD) is required.");
+    err.statusCode = 400;
+    throw err;
+  }
+  const [wy, wm, wd] = weekStart.split("-").map(Number);
+  const start = new Date(Date.UTC(wy, wm - 1, wd));
   const end = new Date(start);
-  end.setDate(end.getDate() + 5);
+  end.setUTCDate(end.getUTCDate() + 5);
   const weekStartStr = start.toISOString().slice(0, 10);
   const weekEndStr = end.toISOString().slice(0, 10);
 

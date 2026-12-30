@@ -31,7 +31,15 @@ export default function EditStudentModal({ open, onClose }) {
   if (!open || !student) return null;
 
   const handleSubmit = () => {
-    submitEditStudent(student.id, { firstName, lastName, age: parseInt(age) || 0, className, parentName, parentEmail, medicalNotes });
+    submitEditStudent(student.id, {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      age: age ? parseInt(age, 10) : undefined,
+      className,
+      parentName: parentName.trim(),
+      parentEmail: parentEmail.trim().toLowerCase(),
+      medicalNotes,
+    });
   };
 
   return (

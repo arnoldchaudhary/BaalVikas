@@ -89,6 +89,10 @@ export default function TicketDetail({ open, onClose, data }) {
                 <button className="btn btn-sm" style={{ background: '#f0fdf4', color: '#15803d', border: '1.5px solid #16a34a', fontWeight: 800, padding: '6px 14px', borderRadius: 8, cursor: 'pointer' }}
                   onClick={() => { resolveComplaint(active.id); }}>Resolve</button>
               )}
+              {currentRole === 'parent' && active.status !== 'escalated' && (
+                <button className="btn btn-sm" style={{ background: 'var(--coral-pale)', color: 'var(--coral)', border: '1.5px solid var(--coral)', fontWeight: 800, padding: '6px 14px', borderRadius: 8, cursor: 'pointer' }}
+                  onClick={() => { escalateComplaint(active.id); }}>Escalate</button>
+              )}
             </>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '6px 0', width: '100%' }}>

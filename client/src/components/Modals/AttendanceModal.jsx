@@ -21,7 +21,14 @@ export default function AttendanceModal({ open, onClose, data }) {
   }, [open, dateStr, attendanceData]);
 
   const setStatus = (studentId, status) => {
-    setDraft(prev => ({ ...prev, [studentId]: prev[studentId] === status ? null : status }));
+    setDraft(prev => {
+      if (prev[studentId] === status) {
+        const next = { ...prev };
+        delete next[studentId];
+        return next;
+      }
+      return { ...prev, [studentId]: status };
+    });
   };
 
   const markAll = (status) => {

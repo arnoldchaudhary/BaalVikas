@@ -88,10 +88,10 @@ export default function StudentModal({ open, onClose }) {
         <div className="modal-footer">
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={() => submitStudent({
-            firstName, lastName, age: parseInt(age) || 0, className: effectiveClass,
+            firstName: firstName.trim(), lastName: lastName.trim(), age: age ? parseInt(age, 10) : undefined, className: effectiveClass,
             parentName: parent?.name || '', parentEmail: parent?.email || '',
-            enrollmentDate: enrollment, medicalNotes: medical,
-          })}>Register Student</button>
+            enrollmentDate: enrollment || undefined, medicalNotes: medical || undefined,
+          })} disabled={!firstName.trim() || !effectiveClass}>Register Student</button>
         </div>
       </div>
     </div>
